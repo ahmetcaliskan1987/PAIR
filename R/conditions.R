@@ -11,6 +11,15 @@
     "privacy_policy_required",
     "backend_not_available",
     "backend_failure",
+    "invalid_reference_provenance",
+    "invalid_metadata",
+    "id_coercion_collision",
+    "invalid_timestamp",
+    "rating_status_score_mismatch",
+    "response_id_derivation_failed",
+    "rating_id_derivation_failed",
+    "schema_type_mismatch",
+    "invalid_not_applicable",
     "estimand_not_estimable",
     "inference_not_estimable",
     "context_incomplete",
@@ -23,18 +32,18 @@
     "bootstrap_failures",
     "post_hoc_criterion",
     "gstudy_singular",
+    "high_stakes_ai_role",
+    "context_unresolved",
     "privacy_suppression"
   ),
   default_severity = c(
-    rep("error", 11L),
-    rep("warning", 12L),
+    rep("error", 20L),
+    rep("warning", 14L),
     "info"
   ),
-  strict_eligible = c(
-    rep(FALSE, 14L),
-    TRUE,
-    TRUE,
-    rep(FALSE, 8L)
+  strict_eligible = code %in% c(
+    "id_numeric_coercion_unacknowledged",
+    "ordered_factor_order_mismatch"
   ),
   registry_version = pair_contract_version("condition_registry")
 )

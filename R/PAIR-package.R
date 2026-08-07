@@ -2,8 +2,10 @@
 #'
 #' PAIR is a design-aware psychometric evidence-auditing framework for
 #' pre-generated human and automated scores. The current development version
-#' contains only the M0 infrastructure skeleton. Evidence analyses and the
-#' Shiny interface are intentionally not implemented yet.
+#' implements the M1 context, canonical-data, validation, fingerprint, and
+#' design contracts. Evidence estimation, bootstrap engines, acceptance
+#' evaluation, G-study fitting, and the Shiny interface remain intentionally
+#' outside this milestone.
 #'
 #' @keywords internal
 #' @name PAIR-package

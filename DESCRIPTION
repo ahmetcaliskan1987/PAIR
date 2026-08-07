@@ -9,9 +9,10 @@ Authors@R:
 Description: Provides infrastructure for design-aware psychometric auditing of
     pre-generated human and automated scores. The package is developed around
     explicit context, provenance, design, uncertainty, and interpretation
-    contracts. This development version contains only the M0 package,
-    condition, schema, fingerprint, testing, and continuous-integration
-    skeleton; evidence analyses are not yet implemented.
+    contracts. This development version implements M1 configuration, context,
+    canonical relational-data, fingerprint, validation, and observable-design
+    contracts. Evidence estimation, bootstrap engines, acceptance evaluation,
+    G-study fitting, and the Shiny interface are not yet implemented.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:

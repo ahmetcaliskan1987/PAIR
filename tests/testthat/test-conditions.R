@@ -2,12 +2,12 @@ test_that("condition registry is versioned and has unique codes", {
   registry <- PAIR:::pair_condition_registry()
 
   expect_s3_class(registry, "tbl_df")
-  expect_true(all(registry$registry_version == 1L))
+  expect_true(all(registry$registry_version == 2L))
   expect_false(anyDuplicated(registry$code) > 0L)
   expect_true(all(registry$default_severity %in% c("error", "warning", "info")))
 })
 
-test_that("strict promotion allowlist is frozen at M0", {
+test_that("strict promotion allowlist is frozen for v0.1", {
   expect_identical(
     PAIR:::pair_strict_condition_codes(),
     c(
@@ -39,7 +39,7 @@ test_that("typed errors carry stable class and metadata", {
   expect_s3_class(condition, "pair_error")
   expect_s3_class(condition, "pair_condition")
   expect_identical(condition$code, "schema_missing_table")
-  expect_identical(condition$registry_version, 1L)
+  expect_identical(condition$registry_version, 2L)
   expect_identical(condition$table, "ratings")
 })
 
