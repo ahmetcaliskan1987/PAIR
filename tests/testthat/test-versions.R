@@ -1,4 +1,4 @@
-test_that("M1 contract versions have one source of truth", {
+test_that("M2 contract versions have one source of truth", {
   versions <- PAIR:::pair_contract_versions()
 
   expect_named(
@@ -10,6 +10,15 @@ test_that("M1 contract versions have one source of truth", {
       "canonical_schema",
       "design_schema",
       "design_contract",
+      "analysis_plan_schema",
+      "analysis_plan_contract",
+      "estimand_contract",
+      "backend_registry",
+      "method_registry",
+      "inference_contract",
+      "resample_contract",
+      "rng_contract",
+      "acceptance_contract",
       "result_schema",
       "canonicalization",
       "fingerprint",

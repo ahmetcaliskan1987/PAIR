@@ -1,4 +1,4 @@
-test_that("M1 does not export evidence, result-engine, or UI APIs", {
+test_that("M2 does not export evidence, result constructors, or UI APIs", {
   forbidden <- c(
     "score_agreement",
     "score_differences",
@@ -15,7 +15,7 @@ test_that("M1 does not export evidence, result-engine, or UI APIs", {
   expect_false(any(forbidden %in% getNamespaceExports("PAIR")))
 })
 
-test_that("M1 namespace does not load heavy optional engines", {
+test_that("M2 namespace does not load heavy optional engines", {
   heavy_optional <- c("shiny", "lme4", "irrCAC", "SimplyAgree")
 
   expect_false(any(heavy_optional %in% loadedNamespaces()))

@@ -310,7 +310,30 @@ pair_canonical_schema <- function() {
     ci_method = "character",
     backend_id = "character",
     backend_version = "character",
-    backend_parameters = "list"
+    backend_parameters = "list",
+    inference_validation_id = "character",
+    auto_inference_enabled = "logical"
+  ),
+  acceptance = c(
+    criterion_id = "character",
+    module = "character",
+    estimand_id = "character",
+    metric = "character",
+    scope = "character",
+    registration = "character",
+    verdict = "character",
+    reason_code = "character",
+    operator = "character",
+    threshold = "double",
+    tolerance = "list",
+    uncertainty_rule = "character",
+    min_coverage = "double",
+    observed_coverage = "double",
+    estimate = "double",
+    conf_low = "double",
+    conf_high = "double",
+    draw_source_id = "character",
+    criterion_version = "character"
   )
 )
 
@@ -334,6 +357,7 @@ pair_result_schema <- function() {
       table_prototypes = table_prototypes,
       result_status = c("complete", "partial", "not_estimable"),
       estimate_status = c("complete", "estimate_only", "not_estimable"),
+      acceptance_status = c("met", "not_met", "indeterminate", "not_evaluated"),
       assumption_status = c(
         "met",
         "not_met",

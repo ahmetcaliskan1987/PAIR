@@ -11,8 +11,10 @@ Description: Provides infrastructure for design-aware psychometric auditing of
     explicit context, provenance, design, uncertainty, and interpretation
     contracts. This development version implements M1 configuration, context,
     canonical relational-data, fingerprint, validation, and observable-design
-    contracts. Evidence estimation, bootstrap engines, acceptance evaluation,
-    G-study fitting, and the Shiny interface are not yet implemented.
+    contracts together with the M2 canonical analysis plan, common result,
+    deterministic resampling, and criterion-level acceptance infrastructure.
+    Evidence modules, G-study fitting, and the Shiny interface are not yet
+    implemented.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:

@@ -491,6 +491,11 @@ pair_acceptance_criterion <- function(
     "module"
   )
   pair_assert_choice(operator, c(">=", ">", "<=", "<", "==", "within"), "operator")
+  pair_assert_choice(
+    uncertainty_rule,
+    c("point_estimate", "lower_ci", "upper_ci", "confidence_interval", "equivalence_interval"),
+    "uncertainty_rule"
+  )
   registration <- pair_match_arg(registration, c("predeclared", "post_hoc"), "registration")
   if (is.null(threshold) && is.null(tolerance)) {
     pair_contract_error("At least one of {.arg threshold} or {.arg tolerance} is required.", "threshold")
@@ -500,6 +505,9 @@ pair_acceptance_criterion <- function(
     if (!is.null(x) && (!is.numeric(x) || !length(x) || anyNA(x) || any(!is.finite(x)))) {
       pair_contract_error("Criterion thresholds/tolerances must be finite numeric values.", nm)
     }
+  }
+  if ((operator == "within" || uncertainty_rule == "equivalence_interval") && is.null(tolerance)) {
+    pair_contract_error("Within/equivalence criteria require {.arg tolerance}.", "tolerance")
   }
   pair_assert_number(min_coverage, "min_coverage", lower = 0, upper = 1)
   if (!(inherits(registered_at, c("POSIXct", "POSIXlt", "Date")) ||
