@@ -1,0 +1,92 @@
+name: R-CMD-check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  standard-check:
+    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }})
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: ubuntu-latest, r: "release"}
+          - {os: ubuntu-latest, r: "oldrel-1"}
+          - {os: ubuntu-latest, r: "devel", http-user-agent: "release"}
+          - {os: windows-latest, r: "release"}
+          - {os: macos-latest, r: "release"}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          http-user-agent: ${{ matrix.config.http-user-agent }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+          build_args: 'c("--no-manual")'
+
+  minimum-r:
+    name: Ubuntu (R 4.2.0 minimum support)
+    runs-on: ubuntu-latest
+    env:
+      _R_CHECK_FORCE_SUGGESTS_: false
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.2.0"
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          install-pandoc: false
+      - name: Build and check with hard dependencies
+        run: |
+          R CMD build . --no-manual
+          R CMD check --no-manual PAIR_*.tar.gz
+      - name: Install and run base-R M0 smoke test
+        run: |
+          R CMD INSTALL .
+          Rscript tools/m0-core-smoke.R
+
+  core-no-suggests:
+    name: Ubuntu release (core/no-Suggests)
+    runs-on: ubuntu-latest
+    env:
+      _R_CHECK_FORCE_SUGGESTS_: false
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          install-pandoc: false
+      - name: Build and check without direct Suggested dependencies
+        run: |
+          R CMD build . --no-manual
+          R CMD check --no-manual PAIR_*.tar.gz
+      - name: Install and run base-R M0 smoke test
+        run: |
+          R CMD INSTALL .
+          Rscript tools/m0-core-smoke.R

@@ -1,0 +1,38 @@
+# Single source of truth for M0 contract/schema/fingerprint versions.
+.pair_contract_versions <- list(
+  condition_registry = 1L,
+  canonical_schema = 1L,
+  result_schema = 1L,
+  canonicalization = 1L,
+  fingerprint = 1L,
+  fingerprint_algorithm = "sha256"
+)
+
+#' Return PAIR's internal contract versions
+#'
+#' This is internal M0 infrastructure, not a user-facing compatibility API.
+#'
+#' @return A named list of version constants.
+#' @noRd
+pair_contract_versions <- function() {
+  .pair_contract_versions
+}
+
+#' Return one PAIR internal contract version
+#'
+#' @param name A scalar name in the version registry.
+#'
+#' @return The requested version value.
+#' @noRd
+pair_contract_version <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name)) {
+    stop("`name` must be one non-missing character value.", call. = FALSE)
+  }
+
+  value <- .pair_contract_versions[[name]]
+  if (is.null(value)) {
+    stop(sprintf("Unknown PAIR contract version: %s", name), call. = FALSE)
+  }
+
+  value
+}

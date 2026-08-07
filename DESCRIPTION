@@ -1,0 +1,47 @@
+Package: PAIR
+Title: Psychometric Auditing of Human and Automated Scores
+Version: 0.0.0.9000
+Authors@R:
+    c(person(given = "Ahmet", family = "Çalışkan",
+             email = "ahmetcaliskan1987@gmail.com", role = c("aut", "cre")),
+      person(given = "Abdullah Faruk", family = "Kılıç",
+             email = "afarukkilic@trakya.edu.tr", role = "aut"))
+Description: Provides infrastructure for design-aware psychometric auditing of
+    pre-generated human and automated scores. The package is developed around
+    explicit context, provenance, design, uncertainty, and interpretation
+    contracts. This development version contains only the M0 package,
+    condition, schema, fingerprint, testing, and continuous-integration
+    skeleton; evidence analyses are not yet implemented.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.2.0)
+Imports:
+    cli,
+    digest,
+    graphics,
+    rlang,
+    stats,
+    tibble,
+    utils,
+    vctrs
+Suggests:
+    bslib,
+    covr,
+    DT,
+    ggplot2,
+    irr,
+    irrCAC,
+    knitr,
+    lme4,
+    readxl,
+    rmarkdown,
+    shiny,
+    shinytest2,
+    SimplyAgree,
+    testthat (>= 3.2.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
+ByteCompile: true

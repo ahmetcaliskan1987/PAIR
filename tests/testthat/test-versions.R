@@ -1,0 +1,38 @@
+test_that("M0 contract versions have one source of truth", {
+  versions <- PAIR:::pair_contract_versions()
+
+  expect_named(
+    versions,
+    c(
+      "condition_registry",
+      "canonical_schema",
+      "result_schema",
+      "canonicalization",
+      "fingerprint",
+      "fingerprint_algorithm"
+    )
+  )
+  expect_identical(versions$condition_registry, 1L)
+  expect_identical(versions$canonical_schema, 1L)
+  expect_identical(versions$result_schema, 1L)
+  expect_identical(versions$canonicalization, 1L)
+  expect_identical(versions$fingerprint, 1L)
+  expect_identical(versions$fingerprint_algorithm, "sha256")
+})
+
+test_that("returned version lists cannot mutate namespace constants", {
+  versions <- PAIR:::pair_contract_versions()
+  versions$canonical_schema <- 999L
+
+  expect_identical(
+    PAIR:::pair_contract_version("canonical_schema"),
+    1L
+  )
+})
+
+test_that("unknown version names fail explicitly", {
+  expect_error(
+    PAIR:::pair_contract_version("not-a-version"),
+    "Unknown PAIR contract version"
+  )
+})

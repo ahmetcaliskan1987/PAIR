@@ -1,0 +1,8 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^\.gitattributes$
+^\.gitignore$
+^cran-comments\.md$
+^PAIR_[0-9.]+\.tar\.gz$
+^PAIR\.Rcheck$
