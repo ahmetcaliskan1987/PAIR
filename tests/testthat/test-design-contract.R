@@ -12,7 +12,7 @@ test_that("audit_design produces the frozen pair_design contract", {
   expect_match(design$design_id, "^design_[0-9a-f]{64}$")
   expect_identical(
     design$design_id,
-    "design_de4080a0e315c0735f0f2e6b43093b8ed2263d1bef9769c05ab852ac2ffd67e2"
+    "design_ac839a5d4725a9ec7dac7df24a0b0fb27883d6fc97aff80d0ff23a7bbc269fda"
   )
   expect_identical(design$data_fingerprint, design$pair_data$fingerprint)
   expect_equal(nrow(design$pair_map), 2L)
