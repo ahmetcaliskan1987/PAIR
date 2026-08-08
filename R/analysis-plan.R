@@ -100,7 +100,7 @@ pair_normalize_estimands <- function(estimands, methods) {
 }
 
 pair_normalize_contrasts <- function(contrasts, estimands) {
-  if (is.null(contrasts)) return(list())
+  if (is.null(contrasts) || (is.list(contrasts) && !length(contrasts))) return(list())
   if (!is.list(contrasts) || is.null(names(contrasts)) || any(!nzchar(names(contrasts))) ||
       anyDuplicated(names(contrasts))) {
     pair_contract_error("Contrasts must be a uniquely named list of coefficient vectors.", "contrasts")

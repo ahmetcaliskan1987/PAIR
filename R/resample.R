@@ -1,4 +1,6 @@
 .pair_draw_failure_codes <- c(
+  "no_matched_pairs",
+  "insufficient_units",
   "zero_variance",
   "empty_category",
   "singular_model",
@@ -10,6 +12,8 @@
 pair_failure_to_estimability <- function(code) {
   switch(
     code,
+    no_matched_pairs = "no_matched_pairs",
+    insufficient_units = "insufficient_units",
     zero_variance = "zero_variance",
     empty_category = "single_observed_category",
     singular_model = "singular_model",

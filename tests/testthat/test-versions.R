@@ -15,6 +15,7 @@ test_that("pre-M3 contract versions have one source of truth", {
       "estimand_contract",
       "backend_registry",
       "method_registry",
+      "inference_validation_registry",
       "inference_contract",
       "resample_contract",
       "rng_contract",
@@ -34,8 +35,9 @@ test_that("pre-M3 contract versions have one source of truth", {
   expect_identical(versions$analysis_plan_schema, 2L)
   expect_identical(versions$analysis_plan_contract, 2L)
   expect_identical(versions$estimand_contract, 2L)
-  expect_identical(versions$backend_registry, 2L)
+  expect_identical(versions$backend_registry, 3L)
   expect_identical(versions$method_registry, 2L)
+  expect_identical(versions$inference_validation_registry, 1L)
   expect_identical(versions$result_schema, 1L)
   expect_identical(versions$canonicalization, 1L)
   expect_identical(versions$fingerprint, 1L)

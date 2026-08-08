@@ -5,10 +5,11 @@
 #' implements the M1 context, canonical-data, validation, fingerprint, and
 #' design contracts plus the M2 canonical analysis-plan, common-result,
 #' deterministic resampling, and criterion-level acceptance infrastructure.
-#' The pre-M3 contract baseline additionally defines ICC specifications,
-#' deterministic metric selection, and optional-adapter mappings. Evidence
-#' modules, G-study fitting, and the Shiny interface remain intentionally
-#' outside this milestone.
+#' The M3 stable-modules-A layer implements scale-aware agreement, differences,
+#' and observed repeatability/reproducibility evidence on top of the frozen
+#' context, design, inference, acceptance, ICC, and optional-adapter contracts.
+#' Later evidence modules, G-study fitting, and the Shiny interface remain
+#' intentionally outside this milestone.
 #'
 #' @keywords internal
 #' @name PAIR-package

@@ -40,23 +40,24 @@ test_that("warnings accessor has issues as its only source", {
   expect_false("warnings" %in% names(result))
 })
 
-test_that("M2 exports accessors but no evidence, UI, or result constructor API", {
+test_that("M3 adds stable modules A without later evidence, UI, or result constructor APIs", {
   exports <- getNamespaceExports("PAIR")
   expect_true(all(c(
-    "estimates", "diagnostics", "issues", "pair_warnings", "acceptance"
+    "estimates", "diagnostics", "issues", "pair_warnings", "acceptance",
+    "score_agreement", "score_differences", "score_stability"
   ) %in% exports))
   expect_false(any(c(
-    "score_agreement", "score_differences", "score_stability",
     "score_robustness", "score_relations", "group_diagnostics",
     "decision_concordance", "score_gstudy", "score_dstudy",
     "pair_result", "pair_analysis_plan", "run_app"
   ) %in% exports))
 })
 
-test_that("M2 source contains no compiled, Shiny, evidence, or parallel engine", {
+test_that("M3 source contains no compiled, Shiny, later evidence, or parallel engine", {
   root <- testthat::test_path("..", "..")
   expect_false(dir.exists(file.path(root, "src")))
   expect_false(file.exists(file.path(root, "R", "shiny.R")))
-  expect_false(any(grepl("^score_", getNamespaceExports("PAIR"))))
+  score_exports <- grep("^score_", getNamespaceExports("PAIR"), value = TRUE)
+  expect_setequal(score_exports, c("score_agreement", "score_differences", "score_stability"))
   expect_false(any(c("shiny", "lme4", "parallel") %in% loadedNamespaces()))
 })

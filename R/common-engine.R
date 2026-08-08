@@ -93,6 +93,7 @@ pair_run_common_engine <- function(
     interpretation_limits = "M2 infrastructure fixture; no psychometric evidence claim."
   ),
   call = NULL,
+  analysis_class = NULL,
   signal = TRUE
 ) {
   if (!inherits(design, "pair_design") || !inherits(plan, "pair_analysis_plan")) {
@@ -128,7 +129,8 @@ pair_run_common_engine <- function(
     issues = all_issues,
     evidence_claim = evidence_claim,
     bootstrap = bootstrap,
-    call = call
+    call = call,
+    analysis_class = analysis_class
   )
   if (signal) pair_signal_issues(all_issues, strict = FALSE)
   result
