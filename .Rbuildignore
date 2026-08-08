@@ -4,5 +4,6 @@
 ^\.gitattributes$
 ^\.gitignore$
 ^cran-comments\.md$
+^docs$
 ^PAIR_[0-9.]+\.tar\.gz$
 ^PAIR\.Rcheck$

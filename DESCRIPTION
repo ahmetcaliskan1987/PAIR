@@ -12,9 +12,9 @@ Description: Provides infrastructure for design-aware psychometric auditing of
     contracts. This development version implements M1 configuration, context,
     canonical relational-data, fingerprint, validation, and observable-design
     contracts together with the M2 canonical analysis plan, common result,
-    deterministic resampling, and criterion-level acceptance infrastructure.
-    Evidence modules, G-study fitting, and the Shiny interface are not yet
-    implemented.
+    deterministic resampling, and criterion-level acceptance infrastructure,
+    plus the pre-M3 ICC and metric-selection contracts. Evidence modules,
+    G-study fitting, and the Shiny interface are not yet implemented.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
@@ -33,10 +33,11 @@ Suggests:
     covr,
     DT,
     ggplot2,
-    irr,
-    irrCAC,
+    irr (>= 0.85),
+    irrCAC (>= 1.4),
     knitr,
     lme4,
+    psych (>= 2.6.5),
     readxl,
     rmarkdown,
     shiny,

@@ -338,6 +338,7 @@ pair_build_analysis_plan <- function(
   reference_policy = NULL,
   estimands,
   methods,
+  metric_selection = NULL,
   aggregation = NULL,
   inference = pair_inference(),
   selectors = list(),
@@ -361,6 +362,21 @@ pair_build_analysis_plan <- function(
   unit <- pair_match_arg(unit, c("response", "person"), "unit")
   methods <- pair_normalize_methods(methods)
   estimands <- pair_normalize_estimands(estimands, methods)
+  if (!is.null(metric_selection)) {
+    if (!inherits(metric_selection, "pair_metric_selection") ||
+        !identical(metric_selection$module, module)) {
+      pair_contract_error(
+        "Metric selection must be a canonical selection for the requested module.",
+        "metric_selection"
+      )
+    }
+    if (!all(estimands$metric %in% metric_selection$metrics)) {
+      pair_contract_error(
+        "Every planned estimand metric must occur in the canonical metric selection.",
+        "estimands"
+      )
+    }
+  }
   contrasts <- pair_normalize_contrasts(contrasts, estimands)
   if (is.null(aggregation)) aggregation <- pair_aggregation(unit = unit, method = "none")
   if (!inherits(aggregation, "pair_aggregation_spec")) {
@@ -395,6 +411,7 @@ pair_build_analysis_plan <- function(
     unit = unit,
     reference_policy = pair_reference_policy_snapshot(reference_policy, design$context),
     estimands = estimands,
+    metric_selection = metric_selection,
     aggregation = aggregation,
     inference = resolved_inference,
     selectors = normalized_selectors,
@@ -404,11 +421,15 @@ pair_build_analysis_plan <- function(
     design_id = design$design_id,
     data_fingerprint = design$data_fingerprint,
     context_id = design$context$context_id,
-    auto_dispatch = list(
-      registry_version = pair_contract_version("method_registry"),
-      decision = "explicit_internal_estimand_contract",
-      optional_dependency_independent = TRUE
-    ),
+    auto_dispatch = if (is.null(metric_selection)) {
+      list(
+        registry_version = pair_contract_version("method_registry"),
+        decision = "explicit_internal_estimand_contract",
+        optional_dependency_independent = TRUE
+      )
+    } else {
+      metric_selection$auto_dispatch
+    },
     contracts = list(
       estimand = pair_contract_version("estimand_contract"),
       backend_registry = pair_contract_version("backend_registry"),

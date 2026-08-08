@@ -8,11 +8,11 @@ test_that("analysis plans are canonical, versioned, and deterministic", {
   expect_match(first$plan_id, "^plan_[0-9a-f]{64}$")
   expect_identical(first$design_id, design$design_id)
   expect_identical(first$data_fingerprint, design$data_fingerprint)
-  expect_identical(first$schema_version, 1L)
-  expect_identical(first$contract_version, 1L)
+  expect_identical(first$schema_version, 2L)
+  expect_identical(first$contract_version, 2L)
   expect_true(all(c(
     "question", "module", "target", "comparator", "scope", "unit",
-    "reference_policy", "estimands", "aggregation", "inference",
+    "reference_policy", "estimands", "metric_selection", "aggregation", "inference",
     "selectors", "strata", "conditions", "contracts", "methods"
   ) %in% names(first)))
   expect_true(all(c(

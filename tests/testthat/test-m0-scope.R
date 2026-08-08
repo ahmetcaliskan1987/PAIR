@@ -16,7 +16,7 @@ test_that("M2 does not export evidence, result constructors, or UI APIs", {
 })
 
 test_that("M2 namespace does not load heavy optional engines", {
-  heavy_optional <- c("shiny", "lme4", "irrCAC", "SimplyAgree")
+  heavy_optional <- c("shiny", "lme4", "irr", "irrCAC", "psych", "SimplyAgree")
 
   expect_false(any(heavy_optional %in% loadedNamespaces()))
 })

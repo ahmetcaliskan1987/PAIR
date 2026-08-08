@@ -64,7 +64,7 @@ test_that("context fingerprints are deterministic and sensitive to declarations"
   expect_identical(first$context_id, second$context_id)
   expect_identical(
     first$context_id,
-    "ctx_8a5cf161e877cf3a985d62e13eddaceab4107dc34eb3f9368b46cd5661807817"
+    "ctx_389da56bb9d9ddb4c22d3943b90a3ae3f02d08fcc2e0646f08c0bfd11e64afba"
   )
   expect_false(identical(first$context_id, changed$context_id))
 })

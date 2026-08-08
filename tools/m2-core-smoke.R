@@ -1,6 +1,13 @@
 suppressPackageStartupMessages(library(PAIR))
 
 scale <- pair_scale("continuous", limits = c(-10, 10))
+icc <- pair_icc(
+  model = "two_way_random",
+  definition = "absolute_agreement",
+  unit = "single",
+  target = "rater_universe",
+  aggregation = pair_aggregation(method = "none")
+)
 context <- audit_context(
   purpose = "M2 core smoke test",
   construct = "synthetic score",
@@ -66,12 +73,15 @@ result <- PAIR:::pair_run_common_engine(
 )
 
 stopifnot(
+  inherits(icc, "pair_icc_spec"),
   inherits(result, "pair_result"),
   identical(result$status, "complete"),
   identical(estimates(result)$estimate[estimates(result)$estimand_id == "difference"], 1),
   identical(pair_warnings(result), issues(result)[issues(result)$severity == "warning", ]),
   identical(result$provenance$seed, 42L),
-  !any(c("shiny", "lme4", "irrCAC", "SimplyAgree") %in% loadedNamespaces())
+  !any(c(
+    "shiny", "lme4", "irr", "irrCAC", "psych", "SimplyAgree"
+  ) %in% loadedNamespaces())
 )
 
 cat("PAIR M2 core smoke test: OK\n")

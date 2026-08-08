@@ -142,6 +142,123 @@ pair_aggregation <- function(
   )
 }
 
+#' Specify an intraclass correlation coefficient estimand
+#'
+#' `pair_icc()` records the five design decisions required to identify an ICC.
+#' It does not calculate an ICC and its specification is independent of any
+#' backend package. ICC is available only for continuous scores or ordinal
+#' scores with an explicitly justified equal-spacing contract.
+#'
+#' @param model ICC design model.
+#' @param definition Whether systematic rater differences count against
+#'   `"absolute_agreement"` or are removed by a `"consistency"` estimand.
+#' @param unit Whether the operational result concerns a `"single"` rating or
+#'   the `"average"` of ratings.
+#' @param target Whether inference concerns the `"named_raters"` in the study
+#'   or a wider `"rater_universe"`.
+#' @param aggregation A validated [pair_aggregation()] specification. Single
+#'   ratings require `method = "none"`; average-rating ICCs require an
+#'   unweighted `method = "mean"` rule with explicit minimum coverage.
+#'
+#' @return A validated `pair_icc_spec` object.
+#' @export
+pair_icc <- function(model, definition, unit, target, aggregation) {
+  pair_assert_choice(
+    model,
+    c("one_way_random", "two_way_random", "two_way_mixed"),
+    "model"
+  )
+  pair_assert_choice(
+    definition,
+    c("absolute_agreement", "consistency"),
+    "definition"
+  )
+  pair_assert_choice(unit, c("single", "average"), "unit")
+  pair_assert_choice(target, c("named_raters", "rater_universe"), "target")
+  if (!inherits(aggregation, "pair_aggregation_spec")) {
+    pair_contract_error(
+      "{.arg aggregation} must be created by {.fn pair_aggregation}.",
+      "aggregation"
+    )
+  }
+
+  expected_target <- if (model == "two_way_mixed") "named_raters" else "rater_universe"
+  if (!identical(target, expected_target)) {
+    pair_contract_error(
+      "The selected ICC model and {.arg target} make incompatible fixed/random-rater claims.",
+      "target"
+    )
+  }
+  if (model == "one_way_random" && definition != "absolute_agreement") {
+    pair_contract_error(
+      "A one-way random ICC identifies absolute agreement; consistency is not separately estimable.",
+      "definition"
+    )
+  }
+  if (!is.null(aggregation$weights)) {
+    pair_contract_error(
+      "The v0.1 ICC contract does not support weighted operational rating averages.",
+      "aggregation"
+    )
+  }
+  if (unit == "single" && aggregation$method != "none") {
+    pair_contract_error(
+      "A single-rating ICC requires `pair_aggregation(method = \"none\")`.",
+      "aggregation"
+    )
+  }
+  if (unit == "single" && !is.null(aggregation$min_coverage)) {
+    pair_contract_error(
+      "A single-rating ICC cannot carry an average-rating minimum-coverage rule.",
+      "aggregation"
+    )
+  }
+  if (unit == "average" &&
+      (aggregation$method != "mean" || is.null(aggregation$min_coverage))) {
+    pair_contract_error(
+      "An average-rating ICC requires an unweighted mean aggregation with explicit minimum coverage.",
+      "aggregation"
+    )
+  }
+
+  canonical <- list(
+    model = model,
+    definition = definition,
+    unit = unit,
+    target = target,
+    aggregation = aggregation
+  )
+  icc_id <- paste0(
+    "icc_",
+    pair_fingerprint_object("PAIR-icc-spec", canonical)
+  )
+  pair_new_spec(
+    c(list(icc_id = icc_id), canonical),
+    "pair_icc_spec"
+  )
+}
+
+pair_validate_icc_scale <- function(icc, scale) {
+  if (!inherits(icc, "pair_icc_spec")) {
+    pair_contract_error("ICC must be created by {.fn pair_icc}.", "icc")
+  }
+  if (!inherits(scale, "pair_scale_spec")) {
+    pair_contract_error("ICC scale gating requires a validated score scale.", "scale")
+  }
+  eligible <- scale$type == "continuous" ||
+    (scale$type == "ordinal" && isTRUE(scale$equal_spacing))
+  if (!eligible) {
+    pair_abort(
+      "scale_metric_mismatch",
+      "ICC requires a continuous or explicitly equal-spacing ordinal score contract.",
+      field = "icc",
+      scale_type = scale$type,
+      equal_spacing = scale$equal_spacing
+    )
+  }
+  invisible(icc)
+}
+
 #' Define an uncertainty/inference plan
 #'
 #' @param method Inference method or deterministic `"auto"` dispatch request.
