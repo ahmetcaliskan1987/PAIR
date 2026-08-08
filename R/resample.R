@@ -2,6 +2,7 @@
   "no_matched_pairs",
   "insufficient_units",
   "zero_variance",
+  "zero_denominator",
   "empty_category",
   "singular_model",
   "non_convergence",
@@ -15,6 +16,7 @@ pair_failure_to_estimability <- function(code) {
     no_matched_pairs = "no_matched_pairs",
     insufficient_units = "insufficient_units",
     zero_variance = "zero_variance",
+    zero_denominator = "zero_denominator",
     empty_category = "single_observed_category",
     singular_model = "singular_model",
     non_convergence = "nonidentifiable_variance_component",
@@ -171,6 +173,7 @@ pair_resample_indices <- function(data, cluster, strata = NULL) {
     }), sep = "\r"))
   }
   output <- integer()
+  sampled_instances <- character()
   sampled_manifest <- list()
   strata_values <- pair_ordered_names(unique(stratum_keys))
   for (stratum in strata_values) {
@@ -179,11 +182,20 @@ pair_resample_indices <- function(data, cluster, strata = NULL) {
     clusters <- clusters[order(clusters, method = "radix")]
     sampled <- clusters[sample.int(length(clusters), length(clusters), replace = TRUE)]
     sampled_manifest[[stratum]] <- sampled
-    for (value in sampled) {
-      output <- c(output, rows[cluster_keys[rows] == value])
+    for (draw_instance in seq_along(sampled)) {
+      value <- sampled[[draw_instance]]
+      selected_rows <- rows[cluster_keys[rows] == value]
+      output <- c(output, selected_rows)
+      # Distinguishes repeated cluster selections for original-family
+      # denominators while preserving the ordinary resampling data values.
+      sampled_instances <- c(
+        sampled_instances,
+        rep(paste0(stratum, "\r", draw_instance), length(selected_rows))
+      )
     }
   }
   attr(output, "sampled_clusters") <- sampled_manifest
+  attr(output, "sampled_cluster_instances") <- sampled_instances
   output
 }
 
@@ -357,8 +369,10 @@ pair_run_cluster_bootstrap <- function(data, design, plan, estimator) {
     for (draw_id in seq_len(reps)) {
       index <- pair_resample_indices(data, inference$cluster, inference$request$strata)
       if (!is.null(manifests)) manifests[[draw_id]] <- attr(index, "sampled_clusters")
+      draw_data <- data[index, , drop = FALSE]
+      draw_data$.pair_resample_cluster_instance <- attr(index, "sampled_cluster_instances")
       output <- pair_apply_joint_contrasts(
-        pair_call_estimator(estimator, data[index, , drop = FALSE], draw_id),
+        pair_call_estimator(estimator, draw_data, draw_id),
         plan$contrasts
       )
       absent <- setdiff(estimand_ids, names(output$estimates))

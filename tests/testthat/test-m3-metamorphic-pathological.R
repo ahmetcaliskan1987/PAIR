@@ -352,7 +352,7 @@ test_that("inference-validation records are present on every M3 production metho
   expect_true(all(result$provenance$methods$inference_validation_id %in% registry$validation_id))
   expect_true(all(m3_registry$status == "validated"))
   expect_true(all(m3_registry$auto_inference_enabled))
-  expect_true(all(m3_registry$registry_version == 2L))
+  expect_true(all(m3_registry$registry_version == 3L))
   expect_identical(result$plan$inference$decision, "independent_response")
 })
 
