@@ -61,10 +61,11 @@ jobs:
         run: |
           R CMD build . --no-manual
           R CMD check --no-manual PAIR_*.tar.gz
-      - name: Install and run base-R M4 smoke test
+      - name: Install and run base-R M4 and Pre-M5 contract smoke tests
         run: |
           R CMD INSTALL .
           Rscript tools/m4-core-smoke.R
+          Rscript tools/pre-m5-core-smoke.R
 
   core-no-suggests:
     name: Ubuntu release (core/no-Suggests)
@@ -86,7 +87,8 @@ jobs:
         run: |
           R CMD build . --no-manual
           R CMD check --no-manual PAIR_*.tar.gz
-      - name: Install and run base-R M4 smoke test
+      - name: Install and run base-R M4 and Pre-M5 contract smoke tests
         run: |
           R CMD INSTALL .
           Rscript tools/m4-core-smoke.R
+          Rscript tools/pre-m5-core-smoke.R

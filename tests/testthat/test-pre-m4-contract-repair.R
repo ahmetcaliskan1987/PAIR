@@ -462,7 +462,7 @@ test_that("M4 registry is complete, deterministic, and validation-gated", {
   expect_true(all(required %in% names(registry)))
   expect_setequal(unique(registry$module), c("robustness", "relations", "groups", "decisions"))
   expect_identical(anyDuplicated(registry$method_id), 0L)
-  expect_true(all(registry$registry_version == 3L))
+  expect_true(all(registry$registry_version == 4L))
   expect_true(all(registry$auto_inference_enabled))
   expect_true(all(registry$backend == "pair_native"))
   inference_registry <- PAIR:::pair_inference_validation_registry()

@@ -1,6 +1,6 @@
 # Single source of truth for PAIR contract, schema, and fingerprint versions.
 .pair_contract_versions <- list(
-  condition_registry = 3L,
+  condition_registry = 4L,
   spec_schema = 3L,
   context_schema = 2L,
   canonical_schema = 2L,
@@ -8,9 +8,9 @@
   design_contract = 2L,
   analysis_plan_schema = 2L,
   analysis_plan_contract = 3L,
-  estimand_contract = 3L,
-  backend_registry = 3L,
-  method_registry = 3L,
+  estimand_contract = 4L,
+  backend_registry = 4L,
+  method_registry = 4L,
   inference_validation_registry = 3L,
   inference_contract = 1L,
   resample_contract = 1L,
@@ -19,7 +19,9 @@
   result_schema = 2L,
   canonicalization = 1L,
   fingerprint = 1L,
-  fingerprint_algorithm = "sha256"
+  fingerprint_algorithm = "sha256",
+  gstudy_control_contract = 1L,
+  gstudy_template_contract = 1L
 )
 
 #' Return PAIR's internal contract versions

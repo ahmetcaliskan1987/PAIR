@@ -1,6 +1,6 @@
 test_that("M1 public constructor API is exported", {
   expected <- c(
-    "pair_scale", "pair_selector", "pair_aggregation", "pair_inference",
+    "pair_scale", "pair_selector", "pair_aggregation", "pair_inference", "pair_g_control",
     "pair_icc", "pair_decision_policy", "pair_privacy", "pair_reference", "pair_facet",
     "pair_robustness_expectation", "pair_acceptance_criterion",
     "pair_criterion", "pair_group", "pair_cut_sweep", "pair_criterion_evidence",

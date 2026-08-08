@@ -684,12 +684,63 @@ score_gstudy(
 )
 ```
 
-- `random_facets` en fazla iki facet içerir; optional `replicate` ayrı roldür.
-- `template = "auto"` şu öncelikli registry'yi kullanır: object `person_id` ve random facets `item_id` + en fazla bir scoring condition içeriyorsa `person_item_condition`; aksi halde tam crossed iki random facet varsa `two_facet`; aksi halde tek random facet varsa `one_facet`; diğer/ambiguous/nested design `unsupported_design` contract error'ıdır. Optional replicate template sayısını artırmaz. Dispatch formül aramaz ve observed fit'e bakmaz.
+- `random_facets` en fazla iki facet içerir. v0.1'de `replicate` yalnız `NULL` olabilir.
+- `template = "auto"` şu öncelikli registry'yi kullanır: object `person_id` ve random facets `item_id` + tam bir scoring condition içeriyorsa `person_item_condition`; aksi halde tam crossed iki random facet varsa `two_facet`; aksi halde tek random facet varsa `one_facet`; diğer/ambiguous/nested design `unsupported_design` contract error'ıdır. Dispatch formül aramaz ve observed fit'e bakmaz. Contract-blocked template seçilirse fit başlatılmaz.
 - Named model/prompt fixed iken random facet gibi sessizce yeniden sınıflanmaz.
-- `control` yalnız belgelenmiş `pair_g_control` nesnesi olabilir; backend'e serbest `...` aktarılmaz.
+- `control = NULL`, deterministik olarak `pair_g_control()` defaults'una çözülür; non-`NULL` control yalnız belgelenmiş `pair_g_control` nesnesi olabilir. Backend'e serbest `...` aktarılmaz.
 - Sonuç her zaman experimental lifecycle bilgisini, variance-boundary/singularity diagnostics'i ve estimand universe'ünü taşır.
 - D-study, generalized ordinal/binary G, PRMSE veya latent-reference bu API üzerinden gizlice açılmaz.
+
+Pre-M5 final contract:
+
+- `composite = NULL` v0.1'de tek desteklenen değerdir: eligible mevcut tasarımdaki unique random-facet düzeylerinin eşit ağırlıklı aritmetik ortalaması için current-design coefficient. Non-`NULL`, `gstudy_composite_unsupported` error'ıdır. Custom weights, alternative facet counts ve optimum-design araması yoktur.
+- `replicate` v0.1'de yalnız `NULL` olabilir. Explicit replicate/run facet `gstudy_replicate_unsupported` error'ıdır. Aynı object × random-facet hücresinde birden çok rating kalması `gstudy_duplicate_run_unaggregated` error'ıdır; yalnız önceden kayıtlı aggregation provenance ile analizden önce tek gözleme indirilmiş veri kabul edilir.
+- `person_item_condition` yalnız complete, tam çapraz, all-random `person × item × condition` tasarımıdır. Bu template'te non-`NULL` `fixed_facets`, `gstudy_fixed_facet_unsupported` error'ıdır; named düzeyler ayrı analiz edilir.
+- Template A ve B'nin exact relative/absolute component-divisor tabloları henüz frozen değildir; registry bu iki yolu `blocked_missing_component_divisor_contract` olarak tutar. Bu blocker kapanmadan M5 bütün destekli-template gate'ini geçemez.
+
+`pair_g_control()` final public contract'ı:
+
+```r
+pair_g_control(
+  optimizer = "nloptwrap",
+  maxeval = 100000L,
+  xtol_abs = 1e-8,
+  ftol_abs = 1e-8,
+  singular_tol = 1e-4
+)
+```
+
+Tek v0.1 whitelist optimizer'ı `nloptwrap`tır. Mapping:
+
+```r
+lme4::lmerControl(
+  optimizer = "nloptwrap",
+  calc.derivs = TRUE,
+  optCtrl = list(
+    algorithm = "NLOPT_LN_BOBYQA",
+    maxeval = maxeval,
+    xtol_abs = xtol_abs,
+    ftol_abs = ftol_abs
+  )
+)
+```
+
+Model `REML = TRUE` ile fit edilir. Optimizer fallback, `bobyqa`, `Nelder_Mead`, `nlminbwrap` ve arbitrary `optCtrl` passthrough yoktur. Convergence failure başka optimizer ile yeniden denenmez. Singularity `lme4::isSingular(fit, tol = singular_tol)` ile değerlendirilir. `lme4` sürümü, optimizer, algorithm, bütün control değerleri ve fallback'in kapalı oluşu result provenance'da saklanır.
+
+Template C machine-readable method/component contract'ı:
+
+| Alan | Frozen değer |
+|---|---|
+| method ID | `pair_gstudy_person_item_condition_reml_v1` |
+| model | `Y_pic = mu + P + I + C + PI + PC + IC + PIC,e` |
+| `lme4` random terms | `P`, `I`, `C`, `P:I`, `P:C`, `I:C`; residual = `PIC,e` |
+| `n_i` / `n_c` | eligible unique observed item / condition count |
+| relative error `delta²` | `sigma²_PI/n_i + sigma²_PC/n_c + sigma²_PIC,e/(n_i*n_c)` |
+| absolute error `Delta²` | `sigma²_I/n_i + sigma²_C/n_c + sigma²_IC/(n_i*n_c) + sigma²_PI/n_i + sigma²_PC/n_c + sigma²_PIC,e/(n_i*n_c)` |
+| G | `sigma²_P/(sigma²_P+delta²)` |
+| Φ | `sigma²_P/(sigma²_P+Delta²)` |
+
+Zero/undefined denominator `not_estimable + zero_denominator`; negative component `not_estimable + nonidentifiable_variance_component` olur. Component'ler truncate/drop/reclassify edilmez. Boundary zero korunur ve singularity diagnostics'te görünür. G relative, Φ absolute decision estimand'ıdır; overall reliability verdict yoktur.
 
 ## 6. Canonical veri şeması
 
@@ -929,7 +980,8 @@ v0.1 production dispatch tablosu:
 | Explicit binary `gwet_ac1` | `irrCAC` 1.4 adapter | `gwet.ac1.raw(weights="unweighted")`; ratings/category labels canonical `1:q`, tam `categ.labels=1:q`; output `coeff.name="AC1"` zorunlu |
 | Explicit ordinal `gwet_ac2_linear` / `gwet_ac2_quadratic` | `irrCAC` 1.4 adapter | `gwet.ac1.raw(weights="linear"/"quadratic")`; tam canonical `categ.labels=1:q`; output `coeff.name="AC2"` ve weight adı doğrulanır |
 | Explicit, destekli `pair_icc_spec` ICC | `irr` 0.85 adapter | aşağıdaki support matrix; package/minimum tested version yoksa error; `psych` 2.6.5 ve bağımsız formüller yalnız golden reference |
-| Experimental supported-template G-study | `lme4` adapter | `lme4` yoksa dependency error; fit degeneracy ise `not_estimable` |
+| Experimental `person_item_condition` G-study contract | `lme4::lmer`, REML; `nloptwrap`/`NLOPT_LN_BOBYQA`; fallback yok | `lme4` yoksa `backend_not_available`; unsupported control `gstudy_control_unsupported`; fit degeneracy `not_estimable` |
+| Experimental `one_facet` / `two_facet` | contract blocked | exact component/divisor tabloları dondurulana kadar production dispatch yok |
 
 ICC support/mapping:
 
@@ -981,7 +1033,7 @@ Her module internal olarak aynı dört role ayrılır: `prepare_*()`, `estimate_
 
 v0.1'de stable modüller için doğrulanmış multiway-bootstrap algoritması **yoktur**; bu nedenle `multiway_bootstrap` public method seçeneğinden çıkarılmıştır. Explicit `cluster_bootstrap` çağrısında birden fazla crossed cluster verilmesi contract error'dır. Bu açık refusal, ordinary person bootstrap'ı person+item generalization CI'sı gibi göstermeyi önler. Gelecekte böyle bir algoritma eklemek ayrı, versioned architecture/methodology kararı gerektirir; bu belgede gizli placeholder değildir.
 
-G-study parametric bootstrap yalnız dondurulmuş one-facet, two-facet ve `person_item_condition` Gaussian observed-score template'lerinde; aynı fixed/random/replicate mapping ve aynı optimizer whitelist'iyle uygulanır. Binary/ordinal generalized model bu dispatch'e girmez.
+G-study parametric bootstrap yalnız exact component/divisor contract'ı dondurulmuş Gaussian observed-score template'inde; aynı fixed/random mapping ve `pair_g_control` whitelist'iyle uygulanır. Pre-M5 baseline'da bu koşulu yalnız `person_item_condition` karşılar; `one_facet` ve `two_facet` contract-blocked'dır. Explicit replicate yoktur. Binary/ordinal generalized model bu dispatch'e girmez.
 
 Human–AI, original–perturbed ve dependent relation farkları aynı resample draw içinde; group ve score-stratum tahminleri de aynı draw'dan hesaplanır. `clusters = "auto"` kararı `plan$inference`, `estimates$cluster_definition` ve `n_clusters` içinde açıkça yazılır. Kullanıcının explicit cluster'ı design ile çelişirse uyarıyla satır bootstrap'a düşülmez; contract error verilir.
 
@@ -1075,6 +1127,11 @@ Condition metadata minimum `code`, `module`, `stage`, `field`, `n_affected`, sı
 | `criterion_unit_mismatch` | error | tek relations selection'ında unit/aggregation contract'ları farklı |
 | `cut_sweep_not_registered` | error | sweep kayıtlı değil veya requested cut registered setin subset'i değil |
 | `criterion_target_leakage` | warning/error | criterion target skorun cebirsel türevi; relations evidence bloklanır |
+| `gstudy_control_unsupported` | error | optimizer/control whitelist veya `pair_g_control` contract'ı ihlal edildi |
+| `gstudy_composite_unsupported` | error | v0.1'de `composite = NULL` dışı current/D-study tasarımı istendi |
+| `gstudy_fixed_facet_unsupported` | error | Template C içinde fixed condition generalizability facet'i istendi |
+| `gstudy_replicate_unsupported` | error | v0.1 G template'inde explicit replicate facet istendi |
+| `gstudy_duplicate_run_unaggregated` | error | object × facet hücresinde provenance ile önceden indirgenmemiş birden çok rating kaldı |
 
 Registry büyüyebilir; yayınlanmış code'un anlamı patch release'de değiştirilmez. Mesajların Türkçe/İngilizce sunumu ileride değişebilir; code sabit kalır.
 
@@ -1318,7 +1375,6 @@ Bu belgede package sınırı, S3 modeli, canonical data, on public API, validati
 
 - v0.2/future `SimplyAgree` adapter candidate için exact estimand, public activation, supported design matrix, mapping ve minimum sürüm;
 - print theme ve grafik görsel tasarımı;
-- `lme4` optimizer control'un desteklenen çok küçük whitelist'i;
 - report template'in HTML/Word ilk release sırası;
 - performance profiling sonrasında internal vectorization.
 
