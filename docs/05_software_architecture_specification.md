@@ -685,7 +685,7 @@ score_gstudy(
 ```
 
 - `object` yalnız `person_id` olabilir; `random_facets` bir veya iki all-random facet içerir. v0.1'de `replicate` yalnız `NULL` olabilir.
-- `template = "auto"` şu öncelikli registry'yi kullanır: object `person_id` ve random facets `item_id` + tam bir scoring condition içeriyorsa `person_item_condition`; aksi halde complete fully crossed iki random facet varsa `two_facet`; aksi halde complete fully crossed tek random facet varsa `one_facet`; diğer/ambiguous/nested/fixed/mixed/sparse/incomplete design `analysis_contract_violation` typed error'ıdır. Dispatch formül aramaz ve observed fit'e bakmaz.
+- `template = "auto"` şu öncelikli registry'yi kullanır: object `person_id` ve random facets `item_id` + `rating_conditions.condition_id` ile eksiksiz eşlenmiş scoring condition içeriyorsa `person_item_condition`; aksi halde complete fully crossed iki random facet varsa `two_facet`; aksi halde complete fully crossed tek random facet varsa `one_facet`; diğer/ambiguous/nested/fixed/mixed/sparse/incomplete design `analysis_contract_violation` typed error'ıdır. Dispatch formül aramaz ve observed fit'e bakmaz.
 - Named model/prompt fixed iken random facet gibi sessizce yeniden sınıflanmaz; bütün destekli template'lerde fixed facet unsupported'dur.
 - `control = NULL`, deterministik olarak `pair_g_control()` defaults'una çözülür; non-`NULL` control yalnız belgelenmiş `pair_g_control` nesnesi olabilir. Backend'e serbest `...` aktarılmaz.
 - Sonuç her zaman experimental lifecycle bilgisini, variance-boundary/singularity diagnostics'i ve estimand universe'ünü taşır.
@@ -695,7 +695,7 @@ Pre-M5 final contract:
 
 - `composite = NULL` v0.1'de tek desteklenen değerdir: eligible mevcut tasarımdaki unique random-facet düzeylerinin eşit ağırlıklı aritmetik ortalaması için current-design coefficient. Non-`NULL`, `gstudy_composite_unsupported` error'ıdır. Custom weights, alternative facet counts ve optimum-design araması yoktur.
 - `replicate` v0.1'de yalnız `NULL` olabilir. Explicit replicate/run facet `gstudy_replicate_unsupported` error'ıdır. Aynı object × random-facet hücresinde birden çok rating kalması `gstudy_duplicate_run_unaggregated` error'ıdır; yalnız önceden kayıtlı aggregation provenance ile analizden önce tek gözleme indirilmiş veri kabul edilir.
-- Bütün destekli template'ler complete, tam çapraz ve all-randomdır: `one_facet` için `person × facet`, `two_facet` için `person × facet_A × facet_B`, `person_item_condition` için `person × item × condition`. Nested veya mixed-role iki-facet tasarım v0.1 experimental scope dışındadır; non-`NULL` `fixed_facets` `gstudy_fixed_facet_unsupported` error'ıdır; named düzeyler ayrı analiz edilir.
+- Bütün destekli template'ler complete, tam çapraz ve all-randomdır: `one_facet` için `person × facet`, `two_facet` için `person × facet_A × facet_B`, `person_item_condition` için `person × item × condition`. Template C'nin `condition_id` facet'i yalnız `rating_conditions.condition_id`den gelir; prompt/model/response/source proxy'si, extension column, default condition veya robustness `conditions` join'i yoktur. Her eligible rating'in mapping'i, `scoring_conditions` dictionary karşılığı ve context'te predeclared random `item_id`/`condition_id` facets gerekir. Nested veya mixed-role iki-facet tasarım v0.1 experimental scope dışındadır; non-`NULL` `fixed_facets` `gstudy_fixed_facet_unsupported` error'ıdır; named düzeyler ayrı analiz edilir.
 
 `pair_g_control()` final public contract'ı:
 
@@ -770,7 +770,9 @@ pair_data(
   persons = NULL,
   items = NULL,
   criteria = NULL,
-  conditions = NULL
+  conditions = NULL,
+  scoring_conditions = NULL,
+  rating_conditions = NULL
 )
 ```
 
@@ -826,8 +828,12 @@ Raw response metni canonical core için gerekli değildir ve varsayılan olarak 
 | `items` | unique `item_id`; form/domain/task metadata |
 | `criteria` | `criterion_id`, `unit` (`person`/`response`), `unit_id`, `value`, optional `time_id` |
 | `conditions` | perturbation family ve original–perturbed eşleştirmesi |
+| `scoring_conditions` | unique scoring-protocol `condition_id` ve non-empty presentation `condition_label` |
+| `rating_conditions` | zero-or-one `rating_id → scoring_conditions.condition_id` mapping; primary key `rating_id` |
 
 `conditions` minimum olarak `condition_id`, `original_response_id`, `perturbed_response_id`, `perturbation_type`, `expected_behavior` (`invariant`/`change`), `expected_direction`, `construct_review_status` ve `family_id` taşır. `expected_direction`, invariance için `not_applicable`; change için `higher`, `lower` veya gerekçeli `either` olabilir.
+
+`scoring_conditions` ve `rating_conditions`, robustness `conditions` tablosundan ayrıdır. `scoring_conditions.condition_id` scoring protocol/setting düzeyini, `rating_conditions` ise bu düzey ile tekil rating arasındaki explicit ilişkiyi temsil eder. Bir `rating_id` en fazla bir scoring condition'a bağlanır; Template C'de seçilen her scored rating için mapping zorunludur. Condition label yalnız presentation/provenance içindir; facet identity ve crossing `condition_id` ile kurulur.
 
 ### 6.6 Flat import normalizasyonu
 
@@ -857,7 +863,7 @@ Fingerprint R'ın genel `serialize()` çıktısından doğrudan alınmaz. PAIR, 
 | `not_applicable` | value `NA` + ayrı field-status tag'i `not_applicable`; ordinary missing ile aynı hash olmaz |
 | Numeric score/metadata | finite IEEE-754 value big-endian bytes; `-0` canonical `0`; `NaN`/`Inf` core analiz alanlarında invalid |
 | Timestamp | explicit offset/timezone varsa UTC integer microseconds + original timezone metadata |
-| Table order | sabit registry: `responses`, `ratings`, `scoring_configs`, `persons`, `items`, `criteria`, `conditions` |
+| Table order | sabit registry: `responses`, `ratings`, `scoring_configs`, `persons`, `items`, `criteria`, `conditions`, `scoring_conditions`, `rating_conditions` |
 | Column order | önce versioned canonical schema sırası; extension columns UTF-8 byte adına göre sıralı |
 | Row order | declared primary/foreign keys üzerinde deterministic lexicographic sort |
 | String encoding | UTF-8 ve length-prefixed; v0.1 Unicode normalization veya whitespace normalization yapmaz |
@@ -1146,6 +1152,7 @@ Condition metadata minimum `code`, `module`, `stage`, `field`, `n_affected`, sı
 | `gstudy_fixed_facet_unsupported` | error | herhangi bir v0.1 G template'inde fixed measurement facet istendi |
 | `gstudy_replicate_unsupported` | error | v0.1 G template'inde explicit replicate facet istendi |
 | `gstudy_duplicate_run_unaggregated` | error | object × facet hücresinde provenance ile önceden indirgenmemiş birden çok rating kaldı |
+| `duplicate_rating_condition_mapping` | error | bir `rating_id` birden çok scoring condition mapping'inde görünüyor |
 
 Registry büyüyebilir; yayınlanmış code'un anlamı patch release'de değiştirilmez. Mesajların Türkçe/İngilizce sunumu ileride değişebilir; code sabit kalır.
 
@@ -1522,3 +1529,23 @@ Bu repair yalnız experimental G-study'nin önceden ilan edilmiş `one_facet` ve
 | `estimand_contract` | 4 → 5 | A/B component/divisor ve G/Φ error equations |
 
 `condition_registry`, `gstudy_control_contract`, canonical schema, canonicalization, fingerprint ve result schema değişmez. Bu kapsam genişletmesi değil, önceki blocker'ı kapatan contract completion'dır. M5 estimator implementation'ı bu repair ile başlamaz.
+
+## 27. Pre-M5 Template-C condition-mapping repair
+
+Bu repair, `person_item_condition` template'inde zorunlu `condition_id` facet'inin canonical observed data içinde önceki sözleşmede temsil edilmediği preflight blocker'ını kapatır. Robustness `conditions` tablosunun anlamı değişmez: yalnız original-response ↔ perturbed-response manifest'idir ve Template C'ye join edilmez.
+
+Yeni optional canonical tablolar `scoring_conditions(condition_id, condition_label)` ve `rating_conditions(rating_id, condition_id)`dır. `rating_conditions.rating_id` primary key'tir; böylece bir rating en fazla bir scoring-protocol condition'a bağlanabilir. İki foreign key sırasıyla canonical `ratings.rating_id` ve `scoring_conditions.condition_id`ye gider. `condition_label` non-empty presentation/provenance bilgisidir; identity, crossing ve template C model term'i yalnız `condition_id` üzerinden kurulur.
+
+Template C, selected eligible her rating için explicit mapping, dictionary karşılığı, predeclared random `item_id` ve `condition_id` facets ve complete `person × item × condition` observed crossing ister. `prompt_id`, `model_id`, `response_id`, source, extension column, implicit default ya da robustness conditions proxy'si kullanılamaz. Bu repair estimator, `lme4` fit, bootstrap, G/Φ hesaplama, D-study veya Shiny eklemez.
+
+| Contract/schema | Önce → sonra | Gerekçe |
+|---|---:|---|
+| `canonical_schema` | 2 → 3 | iki yeni optional relational canonical tablo ve key/FK sözleşmesi |
+| `canonicalization` | 1 → 2 | canonical table-order ve typed data payload semantics'i genişledi |
+| `design_contract` | 2 → 3 | Template-C condition mapping/declaration eligibility gate'i |
+| `gstudy_template_contract` | 2 → 3 | Template-C'nin exact condition source ve proxy yasağı |
+| `method_registry` | 5 → 6 | Template-C production method row'una canonical condition source eklendi |
+| `estimand_contract` | 5 → 6 | Template-C G/Φ estimand universe'i mapping source ile kesinleştirildi |
+| `condition_registry` | 4 → 5 | `duplicate_rating_condition_mapping` typed error'ı |
+
+SHA-256 primitive, fingerprint algorithm ve fingerprint envelope değişmez (`fingerprint=1`, `fingerprint_algorithm="sha256"`). Ancak canonical schema/canonicalization version'ları payload'a dahil olduğundan, önceki fixture'larda yeni tablolar `NULL` olsa bile data fingerprint kontrollü olarak değişir. Bu bir observed rating değeri/kolonu/normalization değişikliği değil, versioned canonical envelope değişikliğidir; eski tag'ler değiştirilmez.

@@ -2,8 +2,8 @@ test_that("canonical schema prototype has frozen table order", {
   schema <- PAIR:::pair_canonical_schema()
 
   expect_s3_class(schema, "pair_schema_prototype")
-  expect_identical(schema$schema_version, 2L)
-  expect_identical(schema$canonicalization_version, 1L)
+  expect_identical(schema$schema_version, 3L)
+  expect_identical(schema$canonicalization_version, 2L)
   expect_identical(
     schema$table_order,
     c(
@@ -13,7 +13,7 @@ test_that("canonical schema prototype has frozen table order", {
       "persons",
       "items",
       "criteria",
-      "conditions"
+      "conditions", "scoring_conditions", "rating_conditions"
     )
   )
   expect_identical(names(schema$tables), schema$table_order)
@@ -24,6 +24,8 @@ test_that("canonical table prototypes expose baseline keys and fields", {
 
   expect_identical(schema$tables$responses$primary_key, "response_id")
   expect_identical(schema$tables$ratings$primary_key, "rating_id")
+  expect_identical(schema$tables$scoring_conditions$primary_key, "condition_id")
+  expect_identical(schema$tables$rating_conditions$primary_key, "rating_id")
   expect_identical(
     schema$tables$scoring_configs$primary_key,
     "scoring_config_id"

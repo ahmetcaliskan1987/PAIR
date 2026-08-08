@@ -11,25 +11,33 @@ pair_data(
   persons = NULL,
   items = NULL,
   criteria = NULL,
-  conditions = NULL
+  conditions = NULL,
+  scoring_conditions = NULL,
+  rating_conditions = NULL
 )
 }
 \arguments{
 \item{responses, ratings, scoring_configs}{Required canonical tables.}
 
-\item{persons, items, criteria, conditions}{Optional canonical tables.
+\item{persons, items, criteria, conditions}{Optional canonical tables.}
 
-Numeric identifiers are converted deterministically to character and emit a
-stable warning because already-lost leading zeroes cannot be reconstructed.
-Character identifiers such as \code{"001"} are preserved exactly. Advanced data
-importers may explicitly acknowledge numeric ID semantics using the
-\code{pair_numeric_id_acknowledged} column or table attribute. A table-level
-\code{pair_field_status} attribute may provide per-column \code{observed}, \code{missing},
-or \code{not_applicable} tags; tags are included in the fingerprint.}
+\item{scoring_conditions}{Optional scoring-protocol condition dictionary.}
+
+\item{rating_conditions}{Optional one-to-zero-or-one mapping from ratings to
+scoring-protocol conditions.}
 }
 \value{
 A canonical, deterministically ordered \code{pair_data} object.
 }
 \description{
 Construct canonical relational PAIR data
+}
+\details{
+Numeric identifiers are converted deterministically to character and emit a
+stable warning because already-lost leading zeroes cannot be reconstructed.
+Character identifiers such as \code{"001"} are preserved exactly. Advanced data
+importers may explicitly acknowledge numeric ID semantics using the
+\code{pair_numeric_id_acknowledged} column or table attribute. A table-level
+\code{pair_field_status} attribute may provide per-column \code{observed}, \code{missing},
+or \code{not_applicable} tags; tags are included in the fingerprint.
 }

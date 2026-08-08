@@ -28,24 +28,24 @@ test_that("Pre-M5 contract versions have one source of truth", {
       "gstudy_template_contract"
     )
   )
-  expect_identical(versions$condition_registry, 4L)
+  expect_identical(versions$condition_registry, 5L)
   expect_identical(versions$spec_schema, 3L)
   expect_identical(versions$context_schema, 2L)
-  expect_identical(versions$canonical_schema, 2L)
+  expect_identical(versions$canonical_schema, 3L)
   expect_identical(versions$design_schema, 1L)
-  expect_identical(versions$design_contract, 2L)
+  expect_identical(versions$design_contract, 3L)
   expect_identical(versions$analysis_plan_schema, 2L)
   expect_identical(versions$analysis_plan_contract, 3L)
-  expect_identical(versions$estimand_contract, 5L)
+  expect_identical(versions$estimand_contract, 6L)
   expect_identical(versions$backend_registry, 4L)
-  expect_identical(versions$method_registry, 5L)
+  expect_identical(versions$method_registry, 6L)
   expect_identical(versions$inference_validation_registry, 3L)
   expect_identical(versions$result_schema, 2L)
-  expect_identical(versions$canonicalization, 1L)
+  expect_identical(versions$canonicalization, 2L)
   expect_identical(versions$fingerprint, 1L)
   expect_identical(versions$fingerprint_algorithm, "sha256")
   expect_identical(versions$gstudy_control_contract, 1L)
-  expect_identical(versions$gstudy_template_contract, 2L)
+  expect_identical(versions$gstudy_template_contract, 3L)
 })
 
 test_that("returned version lists cannot mutate namespace constants", {
@@ -54,7 +54,7 @@ test_that("returned version lists cannot mutate namespace constants", {
 
   expect_identical(
     PAIR:::pair_contract_version("canonical_schema"),
-    2L
+    3L
   )
 })
 

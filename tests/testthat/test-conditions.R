@@ -2,7 +2,7 @@ test_that("condition registry is versioned and has unique codes", {
   registry <- PAIR:::pair_condition_registry()
 
   expect_s3_class(registry, "tbl_df")
-  expect_true(all(registry$registry_version == 4L))
+  expect_true(all(registry$registry_version == 5L))
   expect_false(anyDuplicated(registry$code) > 0L)
   expect_true(all(registry$default_severity %in% c("error", "warning", "info")))
   expect_true(all(c(
@@ -10,7 +10,7 @@ test_that("condition registry is versioned and has unique codes", {
     "cut_sweep_not_registered", "criterion_target_leakage",
     "gstudy_control_unsupported", "gstudy_composite_unsupported",
     "gstudy_fixed_facet_unsupported", "gstudy_replicate_unsupported",
-    "gstudy_duplicate_run_unaggregated"
+    "gstudy_duplicate_run_unaggregated", "duplicate_rating_condition_mapping"
   ) %in% registry$code))
 })
 
@@ -46,7 +46,7 @@ test_that("typed errors carry stable class and metadata", {
   expect_s3_class(condition, "pair_error")
   expect_s3_class(condition, "pair_condition")
   expect_identical(condition$code, "schema_missing_table")
-  expect_identical(condition$registry_version, 4L)
+  expect_identical(condition$registry_version, 5L)
   expect_identical(condition$table, "ratings")
 })
 

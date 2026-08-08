@@ -11,7 +11,7 @@ test_that("auto seed is deterministic for design and normalized plan", {
 test_that("M2 RNG contract has cross-platform golden values", {
   expect_identical(
     PAIR:::pair_auto_seed("design_fixture_v1", "plan_fixture_v1"),
-    63956319L
+    39191716L
   )
   data <- data.frame(
     cluster = c("c1", "c1", "c2", "c3", "c3"),
