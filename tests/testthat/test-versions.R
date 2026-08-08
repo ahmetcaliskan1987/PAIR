@@ -1,19 +1,27 @@
-test_that("M0 contract versions have one source of truth", {
+test_that("M1 contract versions have one source of truth", {
   versions <- PAIR:::pair_contract_versions()
 
   expect_named(
     versions,
     c(
       "condition_registry",
+      "spec_schema",
+      "context_schema",
       "canonical_schema",
+      "design_schema",
+      "design_contract",
       "result_schema",
       "canonicalization",
       "fingerprint",
       "fingerprint_algorithm"
     )
   )
-  expect_identical(versions$condition_registry, 1L)
+  expect_identical(versions$condition_registry, 2L)
+  expect_identical(versions$spec_schema, 1L)
+  expect_identical(versions$context_schema, 1L)
   expect_identical(versions$canonical_schema, 1L)
+  expect_identical(versions$design_schema, 1L)
+  expect_identical(versions$design_contract, 1L)
   expect_identical(versions$result_schema, 1L)
   expect_identical(versions$canonicalization, 1L)
   expect_identical(versions$fingerprint, 1L)

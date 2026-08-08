@@ -1,7 +1,11 @@
-# Single source of truth for M0 contract/schema/fingerprint versions.
+# Single source of truth for PAIR contract, schema, and fingerprint versions.
 .pair_contract_versions <- list(
-  condition_registry = 1L,
+  condition_registry = 2L,
+  spec_schema = 1L,
+  context_schema = 1L,
   canonical_schema = 1L,
+  design_schema = 1L,
+  design_contract = 1L,
   result_schema = 1L,
   canonicalization = 1L,
   fingerprint = 1L,
@@ -10,7 +14,7 @@
 
 #' Return PAIR's internal contract versions
 #'
-#' This is internal M0 infrastructure, not a user-facing compatibility API.
+#' This is internal infrastructure, not a user-facing compatibility API.
 #'
 #' @return A named list of version constants.
 #' @noRd
