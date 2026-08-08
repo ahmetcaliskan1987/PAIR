@@ -40,28 +40,28 @@ test_that("warnings accessor has issues as its only source", {
   expect_false("warnings" %in% names(result))
 })
 
-test_that("M5 adds only the frozen experimental G-study entry point", {
+test_that("M6 public surface retains engine accessors and the presentation launcher", {
   exports <- getNamespaceExports("PAIR")
   expect_true(all(c(
     "estimates", "diagnostics", "issues", "pair_warnings", "acceptance",
     "score_agreement", "score_differences", "score_stability",
     "score_robustness", "score_relations", "group_diagnostics",
-    "decision_concordance", "score_gstudy"
+    "decision_concordance", "score_gstudy", "run_app"
   ) %in% exports))
   expect_false(any(c(
     "score_dstudy",
-    "pair_result", "pair_analysis_plan", "run_app"
+    "pair_result", "pair_analysis_plan"
   ) %in% exports))
 })
 
-test_that("M5 source contains no compiled, Shiny, D-study, or parallel engine", {
+test_that("M6 source adds optional Shiny presentation without a compiled, D-study, or parallel engine", {
   root <- testthat::test_path("..", "..")
   expect_false(dir.exists(file.path(root, "src")))
-  expect_false(file.exists(file.path(root, "R", "shiny.R")))
+  expect_true(is.function(PAIR:::pair_app_ui))
   score_exports <- grep("^score_", getNamespaceExports("PAIR"), value = TRUE)
   expect_setequal(score_exports, c(
     "score_agreement", "score_differences", "score_stability",
     "score_robustness", "score_relations", "score_gstudy"
   ))
-  expect_false(any(c("shiny", "lme4", "parallel") %in% loadedNamespaces()))
+  expect_false(any(c("lme4", "parallel") %in% loadedNamespaces()))
 })

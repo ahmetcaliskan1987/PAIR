@@ -29,13 +29,13 @@ test_that("M4 public APIs retain their frozen signatures", {
 })
 
 test_that("only independently validated M4 inference families enable auto dispatch", {
-  registry <- pair_inference_validation_registry()
+  registry <- PAIR:::pair_inference_validation_registry()
   m4 <- registry[registry$evidence_file == "inst/validation/m4-inference-validation.csv", , drop = FALSE]
   expect_equal(nrow(m4), 11L)
   expect_true(all(m4$status == "validated"))
   expect_true(all(m4$auto_inference_enabled))
   expect_true(all(m4$evidence_file == "inst/validation/m4-inference-validation.csv"))
-  expect_true(all(pair_m4_metric_registry()$auto_inference_enabled))
+  expect_true(all(PAIR:::pair_m4_metric_registry()$auto_inference_enabled))
 })
 
 test_that("robustness uses context expectations, weighting, and terminology gates", {

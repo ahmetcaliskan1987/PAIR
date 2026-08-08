@@ -1,15 +1,14 @@
-test_that("M5 exports only the frozen experimental G-study entry point", {
+test_that("M6 adds only the frozen optional presentation launcher", {
   forbidden <- c(
     "score_dstudy",
-    "pair_result",
-    "run_app"
+    "pair_result"
   )
 
   exports <- getNamespaceExports("PAIR")
   expect_true(all(c(
     "score_agreement", "score_differences", "score_stability",
     "score_robustness", "score_relations", "group_diagnostics",
-    "decision_concordance", "pair_g_control", "score_gstudy"
+    "decision_concordance", "pair_g_control", "score_gstudy", "run_app"
   ) %in% exports))
   expect_false(any(forbidden %in% exports))
 })

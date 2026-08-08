@@ -19,7 +19,9 @@ Description: Provides infrastructure for design-aware psychometric auditing of
     implementation adds robustness, relations-to-other-variables, privacy-
     governed group diagnostics, and operational decision-concordance evidence.
     Experimental complete-crossing G-study fitting is available through an
-    optional lme4 backend; the Shiny interface is not yet implemented.
+    optional lme4 backend. An optional local Shiny presentation layer delegates
+    canonical validation, evidence execution, and disclosure control to the
+    same R engine without embedding raw canonical data in results.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
