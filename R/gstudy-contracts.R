@@ -246,6 +246,18 @@ pair_validate_gstudy_template_design <- function(
       expected_n_facets = expected_n_facets
     )
   }
+  if (template == "person_item_condition") {
+    if (!setequal(random_facets, c("item_id", "condition_id"))) {
+      pair_abort(
+        "analysis_contract_violation",
+        "Template `person_item_condition` requires the exact random facets `item_id` and scoring-protocol `condition_id`.",
+        field = "random_facets",
+        template = template,
+        reason_code = "person_item_condition_facet_mismatch"
+      )
+    }
+    random_facets <- c("item_id", "condition_id")
+  }
   pair_validate_gstudy_fixed_facets(template, fixed_facets)
   pair_validate_gstudy_replicate(replicate)
 
@@ -382,6 +394,102 @@ pair_gstudy_current_design_divisors <- function(
   )
 }
 
+pair_validate_gstudy_facet_declarations <- function(design, random_facets) {
+  if (!inherits(design, "pair_design")) {
+    pair_contract_error("G-study facet declarations require a validated pair_design.", "design")
+  }
+  facets <- design$context$facets
+  declared <- vapply(facets, `[[`, character(1), "name")
+  for (facet_name in random_facets) {
+    matched <- which(declared == facet_name)
+    valid <- length(matched) == 1L && identical(facets[[matched]]$role, "random")
+    if (!valid) {
+      pair_abort(
+        "analysis_contract_violation",
+        "Every experimental G-study random facet must be declared once as a random context facet.",
+        field = "random_facets",
+        facet = facet_name,
+        reason_code = "random_facet_not_predeclared"
+      )
+    }
+  }
+  invisible(random_facets)
+}
+
+# The Template-C observation mapping is a data-contract helper only. It does
+# not fit a model or calculate G/Phi coefficients.
+pair_gstudy_template_c_observations <- function(design, target) {
+  if (!inherits(design, "pair_design")) {
+    pair_contract_error("Template-C observations require a validated pair_design.", "design")
+  }
+  contract <- pair_validate_gstudy_template_design(
+    template = "person_item_condition",
+    object = "person_id",
+    random_facets = c("item_id", "condition_id")
+  )
+  pair_validate_gstudy_facet_declarations(design, contract$random_facets)
+  selector <- pair_resolve_selector_for_plan(target, design, "target")
+  target_ids <- selector$scoring_config_id
+  if (length(target_ids) != 1L) {
+    pair_abort(
+      "analysis_contract_violation",
+      "Template-C G-study requires exactly one target scoring configuration.",
+      field = "target",
+      reason_code = "template_c_target_not_single_config"
+    )
+  }
+  mappings <- design$pair_data$rating_conditions
+  dictionary <- design$pair_data$scoring_conditions
+  if (is.null(mappings) || is.null(dictionary)) {
+    pair_abort(
+      "analysis_contract_violation",
+      "Template-C G-study requires canonical scoring_conditions and rating_conditions tables; proxy condition derivation is unsupported.",
+      field = "rating_conditions",
+      reason_code = "template_c_condition_mapping_missing"
+    )
+  }
+  ratings <- design$pair_data$ratings
+  ratings <- ratings[
+    ratings$scoring_config_id == target_ids[[1L]] &
+      ratings$rating_status == "scored",
+    c("rating_id", "response_id", "score"),
+    drop = FALSE
+  ]
+  mapping_index <- match(ratings$rating_id, mappings$rating_id)
+  if (anyNA(mapping_index)) {
+    pair_abort(
+      "analysis_contract_violation",
+      "Every eligible Template-C rating must have exactly one canonical scoring-condition mapping.",
+      field = "rating_conditions",
+      reason_code = "template_c_condition_mapping_incomplete",
+      n_missing = sum(is.na(mapping_index))
+    )
+  }
+  response_index <- match(ratings$response_id, design$pair_data$responses$response_id)
+  observations <- tibble::tibble(
+    person_id = design$pair_data$responses$person_id[response_index],
+    item_id = design$pair_data$responses$item_id[response_index],
+    condition_id = mappings$condition_id[mapping_index],
+    score = ratings$score,
+    rating_id = ratings$rating_id
+  )
+  divisors <- pair_gstudy_current_design_divisors(
+    template = "person_item_condition",
+    observations = observations,
+    object = "person_id",
+    random_facets = c("item_id", "condition_id")
+  )
+  label_index <- match(unique(observations$condition_id), dictionary$condition_id)
+  list(
+    observations = observations,
+    divisors = divisors,
+    target = selector,
+    scoring_conditions = dictionary[label_index, c("condition_id", "condition_label"), drop = FALSE],
+    condition_source = "rating_conditions.condition_id",
+    proxy_derivation_permitted = FALSE
+  )
+}
+
 pair_gstudy_template_registry <- function() {
   tibble::tibble(
     template_id = c("one_facet", "two_facet", "person_item_condition"),
@@ -443,6 +551,11 @@ pair_gstudy_method_registry <- function() {
       "NULL: equal-weighted arithmetic mean over eligible unique observed facet levels",
       "NULL: equal-weighted arithmetic mean over eligible unique observed facet_A and facet_B levels",
       "NULL: equal-weighted arithmetic mean over eligible unique observed item and condition levels"
+    ),
+    facet_data_contract = c(
+      "declared canonical random facet column",
+      "declared canonical random facet columns",
+      "item_id from responses plus condition_id only from rating_conditions"
     ),
     replicate_policy = "explicit replicate unsupported; duplicate cells must be pre-aggregated with provenance",
     fixed_facet_policy = "unsupported; all measurement facets must be random; analyze named levels separately",

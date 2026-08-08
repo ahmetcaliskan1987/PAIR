@@ -207,6 +207,6 @@ test_that("Pre-M5 repair does not expose the estimator or later milestones", {
   exports <- getNamespaceExports("PAIR")
   expect_true("pair_g_control" %in% exports)
   expect_false(any(c("score_gstudy", "score_dstudy", "run_app") %in% exports))
-  expect_identical(PAIR:::pair_contract_version("canonicalization"), 1L)
+  expect_identical(PAIR:::pair_contract_version("canonicalization"), 2L)
   expect_identical(PAIR:::pair_contract_version("fingerprint"), 1L)
 })

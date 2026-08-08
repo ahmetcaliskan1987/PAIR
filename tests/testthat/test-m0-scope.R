@@ -31,5 +31,5 @@ test_that("SimplyAgree is deferred outside the v0.1 dependency contract", {
     ignore.case = TRUE
   )))
   expect_identical(PAIR:::pair_contract_version("backend_registry"), 4L)
-  expect_identical(PAIR:::pair_contract_version("method_registry"), 5L)
+  expect_identical(PAIR:::pair_contract_version("method_registry"), 6L)
 })

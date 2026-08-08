@@ -5,7 +5,9 @@
   "persons",
   "items",
   "criteria",
-  "conditions"
+  "conditions",
+  "scoring_conditions",
+  "rating_conditions"
 )
 
 .pair_canonical_tables <- list(
@@ -131,6 +133,24 @@
     ),
     primary_key = "condition_id",
     extension_columns = FALSE
+  ),
+  scoring_conditions = list(
+    columns = c(
+      condition_id = "character",
+      condition_label = "character"
+    ),
+    required = c("condition_id", "condition_label"),
+    primary_key = "condition_id",
+    extension_columns = FALSE
+  ),
+  rating_conditions = list(
+    columns = c(
+      rating_id = "character",
+      condition_id = "character"
+    ),
+    required = c("rating_id", "condition_id"),
+    primary_key = "rating_id",
+    extension_columns = FALSE
   )
 )
 
@@ -141,7 +161,9 @@
     "responses",
     "responses",
     "conditions",
-    "conditions"
+    "conditions",
+    "rating_conditions",
+    "rating_conditions"
   ),
   column = c(
     "response_id",
@@ -149,7 +171,9 @@
     "person_id",
     "item_id",
     "original_response_id",
-    "perturbed_response_id"
+    "perturbed_response_id",
+    "rating_id",
+    "condition_id"
   ),
   parent_table = c(
     "responses",
@@ -157,7 +181,9 @@
     "persons",
     "items",
     "responses",
-    "responses"
+    "responses",
+    "ratings",
+    "scoring_conditions"
   ),
   parent_column = c(
     "response_id",
@@ -165,9 +191,11 @@
     "person_id",
     "item_id",
     "response_id",
-    "response_id"
+    "response_id",
+    "rating_id",
+    "condition_id"
   ),
-  parent_table_optional = c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE)
+  parent_table_optional = c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE)
 )
 
 .pair_canonical_allowed_values <- list(

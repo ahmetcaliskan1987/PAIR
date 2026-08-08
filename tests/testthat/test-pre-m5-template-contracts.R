@@ -149,9 +149,9 @@ test_that("person object, all-random facets, and no replicate are global templat
 
 test_that("template provenance retains every exact contract registry", {
   provenance <- PAIR:::pair_gstudy_result_provenance_contract()
-  expect_identical(provenance$template_contract_version, 2L)
-  expect_identical(provenance$method_registry_version, 5L)
-  expect_identical(provenance$estimand_contract_version, 5L)
+  expect_identical(provenance$template_contract_version, 3L)
+  expect_identical(provenance$method_registry_version, 6L)
+  expect_identical(provenance$estimand_contract_version, 6L)
   expect_identical(provenance$template_registry$template_id, c(
     "one_facet", "two_facet", "person_item_condition"
   ))

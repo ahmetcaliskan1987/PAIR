@@ -406,7 +406,13 @@ pair_normalize_table <- function(data, table) {
   }
   duplicate <- pair_duplicate_key(out, spec$primary_key)
   if (any(duplicate)) {
-    code <- if (table == "ratings") "duplicate_rating" else "analysis_contract_violation"
+    code <- if (table == "ratings") {
+      "duplicate_rating"
+    } else if (table == "rating_conditions") {
+      "duplicate_rating_condition_mapping"
+    } else {
+      "analysis_contract_violation"
+    }
     pair_abort(
       code,
       "Duplicate primary key detected in canonical table {.val {table}}.",
@@ -577,6 +583,20 @@ pair_validate_table_semantics <- function(tables) {
       )
     }
   }
+  scoring_conditions <- tables$scoring_conditions
+  if (!is.null(scoring_conditions)) {
+    invalid_label <- is.na(scoring_conditions$condition_label) |
+      !nzchar(trimws(scoring_conditions$condition_label))
+    if (any(invalid_label)) {
+      pair_abort(
+        "analysis_contract_violation",
+        "Scoring-condition labels must be non-missing, non-empty human-readable labels.",
+        table = "scoring_conditions",
+        column = "condition_label",
+        rows = which(invalid_label)
+      )
+    }
+  }
   invisible(tables)
 }
 
@@ -613,11 +633,14 @@ pair_construct_data <- function(
   items = NULL,
   criteria = NULL,
   conditions = NULL,
+  scoring_conditions = NULL,
+  rating_conditions = NULL,
   signal = TRUE
 ) {
   supplied <- list(
     responses = responses, ratings = ratings, scoring_configs = scoring_configs,
-    persons = persons, items = items, criteria = criteria, conditions = conditions
+    persons = persons, items = items, criteria = criteria, conditions = conditions,
+    scoring_conditions = scoring_conditions, rating_conditions = rating_conditions
   )
   tables <- stats::setNames(vector("list", length(.pair_canonical_table_order)), .pair_canonical_table_order)
   issues <- pair_issue_table()
@@ -653,7 +676,11 @@ pair_construct_data <- function(
 #'
 #' @param responses,ratings,scoring_configs Required canonical tables.
 #' @param persons,items,criteria,conditions Optional canonical tables.
+#' @param scoring_conditions Optional scoring-protocol condition dictionary.
+#' @param rating_conditions Optional one-to-zero-or-one mapping from ratings to
+#'   scoring-protocol conditions.
 #'
+#' @details
 #' Numeric identifiers are converted deterministically to character and emit a
 #' stable warning because already-lost leading zeroes cannot be reconstructed.
 #' Character identifiers such as `"001"` are preserved exactly. Advanced data
@@ -671,7 +698,9 @@ pair_data <- function(
   persons = NULL,
   items = NULL,
   criteria = NULL,
-  conditions = NULL
+  conditions = NULL,
+  scoring_conditions = NULL,
+  rating_conditions = NULL
 ) {
   pair_construct_data(
     responses = responses,
@@ -681,6 +710,8 @@ pair_data <- function(
     items = items,
     criteria = criteria,
     conditions = conditions,
+    scoring_conditions = scoring_conditions,
+    rating_conditions = rating_conditions,
     signal = TRUE
   )
 }

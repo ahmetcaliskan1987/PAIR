@@ -43,7 +43,8 @@
     "gstudy_composite_unsupported",
     "gstudy_fixed_facet_unsupported",
     "gstudy_replicate_unsupported",
-    "gstudy_duplicate_run_unaggregated"
+    "gstudy_duplicate_run_unaggregated",
+    "duplicate_rating_condition_mapping"
   ),
   default_severity = c(
     rep("error", 20L),
@@ -51,7 +52,7 @@
     "info",
     rep("error", 3L),
     "warning",
-    rep("error", 5L)
+    rep("error", 6L)
   ),
   strict_eligible = code %in% c(
     "id_numeric_coercion_unacknowledged",

@@ -2,7 +2,7 @@ test_that("fingerprint specification is versioned", {
   spec <- PAIR:::pair_fingerprint_spec()
 
   expect_identical(spec$version, 1L)
-  expect_identical(spec$canonicalization_version, 1L)
+  expect_identical(spec$canonicalization_version, 2L)
   expect_identical(spec$algorithm, "sha256")
   expect_identical(unname(spec$prefixes[["data"]]), "PAIR-data")
 })

@@ -3,7 +3,7 @@ test_that("pair_data builds the canonical relational class and preserves leading
 
   expect_s3_class(data, "pair_data")
   expect_identical(data$responses$response_id, c("001", "002"))
-  expect_identical(data$schema_version, 2L)
+  expect_identical(data$schema_version, 3L)
   expect_match(data$fingerprint, "^[0-9a-f]{64}$")
   expect_identical(
     names(data)[4:10],
@@ -24,10 +24,10 @@ test_that("row order does not affect canonical table order or fingerprint", {
   expect_identical(first$ratings, second$ratings)
 })
 
-test_that("version-2 canonical fixture has a controlled golden SHA-256 fingerprint", {
+test_that("version-3 canonical fixture has a controlled golden SHA-256 fingerprint", {
   expect_identical(
     pair_fixture_data()$fingerprint,
-    "03937ca008628a8dd8910c025624547aea9858111d77e5cc994d9b855acf7f2c"
+    "d55bf3ee1f7eec153dde1e138c47bba22dbd765df56b70873129e7a934c2c545"
   )
 })
 
