@@ -14,8 +14,9 @@ deterministic resampling, and criterion-level acceptance infrastructure.
 The M3 stable-modules-A layer implements scale-aware agreement, differences,
 and observed repeatability/reproducibility evidence on top of the frozen
 context, design, inference, acceptance, ICC, and optional-adapter contracts.
-Later evidence modules, G-study fitting, and the Shiny interface remain
-intentionally outside this milestone.
+The M5 experimental layer adds only frozen complete-crossing G-study
+templates through an optional \code{lme4} backend. D-study fitting and the Shiny
+interface remain intentionally outside this milestone.
 }
 \author{
 \strong{Maintainer}: Ahmet Çalışkan \email{ahmetcaliskan1987@gmail.com}

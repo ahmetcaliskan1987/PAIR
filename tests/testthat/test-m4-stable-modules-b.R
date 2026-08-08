@@ -30,7 +30,7 @@ test_that("M4 public APIs retain their frozen signatures", {
 
 test_that("only independently validated M4 inference families enable auto dispatch", {
   registry <- pair_inference_validation_registry()
-  m4 <- registry[grepl("_v1$", registry$validation_id) & !grepl("^m3-", registry$validation_id), , drop = FALSE]
+  m4 <- registry[registry$evidence_file == "inst/validation/m4-inference-validation.csv", , drop = FALSE]
   expect_equal(nrow(m4), 11L)
   expect_true(all(m4$status == "validated"))
   expect_true(all(m4$auto_inference_enabled))

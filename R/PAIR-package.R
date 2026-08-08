@@ -8,8 +8,9 @@
 #' The M3 stable-modules-A layer implements scale-aware agreement, differences,
 #' and observed repeatability/reproducibility evidence on top of the frozen
 #' context, design, inference, acceptance, ICC, and optional-adapter contracts.
-#' Later evidence modules, G-study fitting, and the Shiny interface remain
-#' intentionally outside this milestone.
+#' The M5 experimental layer adds only frozen complete-crossing G-study
+#' templates through an optional `lme4` backend. D-study fitting and the Shiny
+#' interface remain intentionally outside this milestone.
 #'
 #' @keywords internal
 #' @name PAIR-package

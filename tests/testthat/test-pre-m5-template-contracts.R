@@ -163,5 +163,5 @@ test_that("template provenance retains every exact contract registry", {
 })
 
 test_that("G-study contract repair still has no estimator", {
-  expect_false("score_gstudy" %in% getNamespaceExports("PAIR"))
+  expect_true("score_gstudy" %in% getNamespaceExports("PAIR"))
 })

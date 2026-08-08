@@ -1,0 +1,2 @@
+validation_id,metric,design,n_units,trials,bootstrap_reps,nominal,coverage,mc_low,mc_high,mean_bias,mean_interval_width,failure_rate,gate
+m5-gstudy-parametric-bootstrap-v1,relative_g,"complete fully crossed Gaussian one/two/C templates; person object and all-random facets",16,3,15,0.95,NA,NA,NA,NA,NA,0,pass_model_recovery_smoke

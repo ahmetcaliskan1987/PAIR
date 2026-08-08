@@ -39,7 +39,7 @@ test_that("Pre-M5 contract versions have one source of truth", {
   expect_identical(versions$estimand_contract, 6L)
   expect_identical(versions$backend_registry, 4L)
   expect_identical(versions$method_registry, 6L)
-  expect_identical(versions$inference_validation_registry, 3L)
+  expect_identical(versions$inference_validation_registry, 4L)
   expect_identical(versions$result_schema, 2L)
   expect_identical(versions$canonicalization, 2L)
   expect_identical(versions$fingerprint, 1L)

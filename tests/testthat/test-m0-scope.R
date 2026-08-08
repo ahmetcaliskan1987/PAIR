@@ -1,6 +1,5 @@
-test_that("Pre-M5 exports the G-study control contract without the estimator", {
+test_that("M5 exports only the frozen experimental G-study entry point", {
   forbidden <- c(
-    "score_gstudy",
     "score_dstudy",
     "pair_result",
     "run_app"
@@ -10,7 +9,7 @@ test_that("Pre-M5 exports the G-study control contract without the estimator", {
   expect_true(all(c(
     "score_agreement", "score_differences", "score_stability",
     "score_robustness", "score_relations", "group_diagnostics",
-    "decision_concordance", "pair_g_control"
+    "decision_concordance", "pair_g_control", "score_gstudy"
   ) %in% exports))
   expect_false(any(forbidden %in% exports))
 })

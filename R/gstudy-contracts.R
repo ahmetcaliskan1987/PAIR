@@ -1,5 +1,5 @@
-# Pre-M5 experimental G-study contracts. This file contains no model fitting,
-# variance-component extraction, bootstrap, or score_gstudy() implementation.
+# Frozen experimental G-study contracts used by the M5 implementation. Model
+# fitting, extraction, and bootstrap execution live in score-gstudy.R.
 
 .pair_gstudy_optimizer_whitelist <- "nloptwrap"
 
