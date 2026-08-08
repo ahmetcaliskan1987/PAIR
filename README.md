@@ -98,6 +98,14 @@ if (interactive()) {
 }
 ```
 
+The Context tab opens in **Basic** mode for a standard AI–human scoring audit.
+Its optional human comparator must be explicitly enabled and declared with a
+scoring-configuration ID and rationale; it is a comparator, not a gold
+standard. **Advanced** mode exposes the existing aggregation, full reference,
+criterion, group/privacy, robustness, decision, facet, and acceptance
+declarations. Switching modes preserves entered values, but inactive hidden
+declarations are not included when a context is validated.
+
 It delegates canonical validation, analysis, and privacy enforcement to the R
 engine. It does not upload scores to an AI service.
 
