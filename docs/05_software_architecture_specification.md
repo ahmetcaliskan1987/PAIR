@@ -847,13 +847,15 @@ Eligibility iki düzeydedir:
 |---|---|---|
 | Base/recommended | `stats`, `utils`, `graphics` | explicit namespace kullanımı |
 | Hafif core Imports | `rlang`, `vctrs`, `tibble`, `cli`, `digest` | typed conditions, kararlı tablo prototype'ları, mesaj ve fingerprint |
-| Agreement adapters | `irrCAC (>= 1.4)`, `irr (>= 0.85)`, `SimplyAgree`; golden validation için `psych (>= 2.6.5)` | `Suggests`; adapter bazında koşullu, psych production dispatch değildir |
+| Agreement adapters | `irrCAC (>= 1.4)`, `irr (>= 0.85)`; golden validation için `psych (>= 2.6.5)` | `Suggests`; adapter bazında koşullu, psych production dispatch değildir |
 | Experimental G | `lme4` | `Suggests`; `score_gstudy()` çalıştırırken açık dependency check |
 | Shiny | `shiny`, `bslib`, `DT` | `Suggests`; engine kurulumu bunlara bağlı değil |
 | Plot/report/import | `ggplot2`, `rmarkdown`, `knitr`, `readxl` | `Suggests`; yalnız ilgili özellikte check |
 | Test/dev | `testthat`, `withr`, `shinytest2`, `covr` | `Suggests`/development config |
 
 `dplyr`, `tidyr`, `purrr`, `R6`, `igraph` veya compiled-code dependency ancak implementation spike somut gereksinim gösterirse eklenir. `aiDIF`, `mfrmr`, `TAM`, `mirt` ve `glmmTMB` kullanılmayan v0.1 DESCRIPTION'a sırf gelecek planı için konmaz. `gtheory` hiçbir koşulda dependency olmaz.
+
+`SimplyAgree`, specialized replicate/nested continuous agreement için bir v0.2/future adapter candidate'dır. Exact estimand, public activation yolu, desteklenen design matrix ve backend mapping ayrı bir versioned contract ile dondurulmadan v0.1 `Suggests` veya production registry'ye girmez.
 
 Başlangıç R tabanı `R (>= 4.2.0)` olarak hedeflenir; ilk CI matrisi ve kullanıcı kitlesi doğrulamasından sonra artırılabilir, keyfî biçimde düşürülmez. Core code UTF-8 kaynak kullanır, dosya adları portable ASCII olur.
 
@@ -887,7 +889,6 @@ v0.1 production dispatch tablosu:
 | Explicit binary `gwet_ac1` | `irrCAC` 1.4 adapter | `gwet.ac1.raw(weights="unweighted")`; ratings/category labels canonical `1:q`, tam `categ.labels=1:q`; output `coeff.name="AC1"` zorunlu |
 | Explicit ordinal `gwet_ac2_linear` / `gwet_ac2_quadratic` | `irrCAC` 1.4 adapter | `gwet.ac1.raw(weights="linear"/"quadratic")`; tam canonical `categ.labels=1:q`; output `coeff.name="AC2"` ve weight adı doğrulanır |
 | Explicit, destekli `pair_icc_spec` ICC | `irr` 0.85 adapter | aşağıdaki support matrix; package/minimum tested version yoksa error; `psych` 2.6.5 ve bağımsız formüller yalnız golden reference |
-| Explicit replicate/nested continuous agreement extension | `SimplyAgree` adapter | yalnız registry'deki destekli design; aksi contract error |
 | Experimental supported-template G-study | `lme4` adapter | `lme4` yoksa dependency error; fit degeneracy ise `not_estimable` |
 
 ICC support/mapping:
@@ -902,7 +903,7 @@ ICC support/mapping:
 
 `irr` point estimator bootstrap draw'larında da aynı mapping ile çağrılır; production default CI M2 cluster bootstrap'tır. `irr` analytic F CI ayrı inference-validation kaydı olmadan production interval'e çevrilmez. Adapter, returned ICC name ailesini (`ICC(1/k)`, `ICC(A,1/k)`, `ICC(C,1/k)`) doğrular. Backend implementation detail'i `pair_icc_spec$icc_id`ye girmez; seçili backend/version analysis provenance ve `analysis_id`ye girer.
 
-Seçim deterministiktir ve fallback priority listesi yoktur. Seçilen backend ve sürüm sonuç provenance'ına yazılır. Public core fonksiyonlara serbest `engine =` veya backend `...` argümanı v0.1'de açılmaz; bu, istatistik sözleşmesini third-party API'ye bağlamayı önler. Pre-M3 baseline `irr` 0.85, `irrCAC` 1.4 ve validation-only `psych` 2.6.5 mapping'lerini 8 Ağustos 2026 CRAN metadata/documentation'ına göre kilitler. `SimplyAgree` exact extension mapping'i ilgili module milestone'unda ayrıca lock edilmeden production dispatch'e açılamaz.
+Seçim deterministiktir ve fallback priority listesi yoktur. Seçilen backend ve sürüm sonuç provenance'ına yazılır. Public core fonksiyonlara serbest `engine =` veya backend `...` argümanı v0.1'de açılmaz; bu, istatistik sözleşmesini third-party API'ye bağlamayı önler. Pre-M3 baseline `irr` 0.85, `irrCAC` 1.4 ve validation-only `psych` 2.6.5 mapping'lerini 8 Ağustos 2026 CRAN metadata/documentation'ına göre kilitler. Specialized replicate/nested agreement için `SimplyAgree` production dispatch'i v0.1'den defer edilmiştir; future adapter ancak ayrı bir versioned contract ile açılabilir.
 
 ## 9. Ortak analysis pipeline
 
@@ -1058,7 +1059,7 @@ Post-hoc criterion `not_evaluated` + `post_hoc_criterion` issue'su alır; keşif
 | Constructor/schema | geçerli/geçersiz `pair_context`, keys, foreign keys |
 | Contract | metodolojik alan mapping'i, result status/error sınırı, class vector, stable codes |
 | Hand-calculable | küçük exact agreement, difference, transition, decision table |
-| Cross-backend golden | PAIR ile `irrCAC`/`SimplyAgree`/reference sonuç eşitliği |
+| Cross-backend golden | PAIR ile `irrCAC`/`irr`/`psych` veya bağımsız reference sonuç eşitliği; yalnız production/validation registry'de kayıtlı yollar zorunludur |
 | Metamorphic | row-order invariance, ID relabeling, source swap/sign reversal |
 | Simulation recovery | bilinen agreement/difference/variance koşulunda estimate behavior |
 | CI coverage | cluster ve joint-contrast coverage; failure yolları |
@@ -1271,7 +1272,7 @@ Bu belgede package sınırı, S3 modeli, canonical data, on public API, validati
 
 Şunlar metodoloji açığı değil, implementation spike sonucunda seçilecek düşük düzey ayrıntılardır:
 
-- `SimplyAgree` içinde exact replicate-extension mapping ve minimum sürüm;
+- v0.2/future `SimplyAgree` adapter candidate için exact estimand, public activation, supported design matrix, mapping ve minimum sürüm;
 - print theme ve grafik görsel tasarımı;
 - `lme4` optimizer control'un desteklenen çok küçük whitelist'i;
 - report template'in HTML/Word ilk release sırası;
@@ -1312,3 +1313,17 @@ Version registry değişiklikleri minimaldir:
 Canonical data, canonicalization, fingerprint, result schema, inference, resample, RNG, acceptance ve condition registry anlamları değişmediği için sürümleri bump edilmemiştir.
 
 Bu belge, gate'ler geçip main'e alındığında yeni **pre-M3 implementation baseline** olur. Sonraki olası adım M3 — stable modules A'dır; bu repair kendiliğinden M3 evidence implementation'ını başlatmaz.
+
+## 24. M3 residual backend-contract clarification
+
+M3 targeted consistency review, `SimplyAgree` için v0.1 public metric ID, activation/API yolu, exact estimand, supported design matrix, backend mapping ve golden validation sözleşmesinin bulunmadığını doğrulamıştır. Bunları M3 sırasında eklemek yeni metodolojik/API kapsamı yaratacağından specialized replicate/nested agreement adapter'ı v0.1'den defer edilmiştir. `SimplyAgree` yalnız v0.2/future adapter candidate'dır; DESCRIPTION `Suggests` ve v0.1 production backend registry'sinde yer almaz.
+
+Bu değişiklik bir **scope reduction / contract clarification**'dır. Dokuz stable işlev ve bir experimental `score_gstudy()` feature freeze'i, mevcut `score_agreement()` estimand'ları, M3 hesaplama yolları ve sayısal sonuçları değişmemiştir.
+
+Version registry değişikliği yalnız etkilenen contract ile sınırlıdır:
+
+| Contract | Önce → sonra | Gerekçe |
+|---|---:|---|
+| `backend_registry` | 2 → 3 | Dondurulmamış `SimplyAgree` production vaadinin kaldırılması ve v0.2/future adapter candidate olarak defer edilmesi |
+
+Public metric/method seti değişmediği için `method_registry` 2'de; schema, canonicalization, fingerprint, inference, resample, RNG, acceptance, result ve condition contract sürümleri de değişmeden kalır.

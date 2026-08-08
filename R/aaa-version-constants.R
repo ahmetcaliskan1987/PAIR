@@ -9,7 +9,7 @@
   analysis_plan_schema = 2L,
   analysis_plan_contract = 2L,
   estimand_contract = 2L,
-  backend_registry = 2L,
+  backend_registry = 3L,
   method_registry = 2L,
   inference_validation_registry = 1L,
   inference_contract = 1L,

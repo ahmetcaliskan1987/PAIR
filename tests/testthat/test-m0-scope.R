@@ -19,3 +19,16 @@ test_that("M2 namespace does not load heavy optional engines", {
 
   expect_false(any(heavy_optional %in% loadedNamespaces()))
 })
+
+test_that("SimplyAgree is deferred outside the v0.1 dependency contract", {
+  description <- utils::packageDescription("PAIR")
+
+  expect_false(grepl("SimplyAgree", description$Suggests, fixed = TRUE))
+  expect_false(any(grepl(
+    "simplyagree",
+    ls(getNamespace("PAIR"), all.names = TRUE),
+    ignore.case = TRUE
+  )))
+  expect_identical(PAIR:::pair_contract_version("backend_registry"), 3L)
+  expect_identical(PAIR:::pair_contract_version("method_registry"), 2L)
+})
