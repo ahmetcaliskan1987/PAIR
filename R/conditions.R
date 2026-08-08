@@ -34,12 +34,18 @@
     "gstudy_singular",
     "high_stakes_ai_role",
     "context_unresolved",
-    "privacy_suppression"
+    "privacy_suppression",
+    "robustness_expectation_conflict",
+    "criterion_unit_mismatch",
+    "cut_sweep_not_registered",
+    "criterion_target_leakage"
   ),
   default_severity = c(
     rep("error", 20L),
     rep("warning", 14L),
-    "info"
+    "info",
+    rep("error", 3L),
+    "warning"
   ),
   strict_eligible = code %in% c(
     "id_numeric_coercion_unacknowledged",

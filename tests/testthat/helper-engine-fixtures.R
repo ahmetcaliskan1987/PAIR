@@ -173,7 +173,8 @@ m2_run_fixture <- function(
   estimator = m2_toy_estimator,
   prepared = NULL,
   signal = FALSE,
-  missingness = NULL
+  missingness = NULL,
+  privacy_ledger = NULL
 ) {
   if (is.null(plan)) plan <- m2_fixture_plan(design)
   if (is.null(prepared)) prepared <- m2_fixture_prepared(design)
@@ -184,6 +185,7 @@ m2_run_fixture <- function(
     estimator = estimator,
     counts = list(n_units = nrow(prepared), n_pairs = nrow(prepared)),
     missingness = missingness,
+    privacy_ledger = privacy_ledger,
     signal = signal
   ))
 }

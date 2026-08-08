@@ -5,6 +5,7 @@
   "single_observed_category",
   "zero_variance",
   "empty_stratum",
+  "zero_denominator",
   "bootstrap_failure_limit",
   "singular_model",
   "nonidentifiable_variance_component",

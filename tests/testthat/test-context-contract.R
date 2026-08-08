@@ -23,13 +23,16 @@ test_that("allowed terminology follows reference role", {
     "gold_standard", "single_rater",
     selector = pair_selector("human", scoring_config_id = "human"),
     rationale = "External criterion",
-    criterion_evidence = list(independent = TRUE)
+    criterion_evidence = pair_fixture_criterion_evidence()
   )
   loaded <- audit_context(
     "audit", "writing", "learners", "classification", "moderate",
     "second_rater", pair_fixture_scale(), reference = reference
   )
-  expect_true("sensitivity" %in% loaded$allowed_terminology$allowed)
+  expect_false("sensitivity" %in% loaded$allowed_terminology$allowed)
+  expect_true("sensitivity" %in% loaded$allowed_terminology$conditionally_allowed)
+  expect_false("sensitivity" %in% PAIR:::pair_analysis_terminology(loaded, FALSE))
+  expect_true("sensitivity" %in% PAIR:::pair_analysis_terminology(loaded, TRUE))
 })
 
 test_that("metadata rejects executable objects", {
@@ -44,7 +47,7 @@ test_that("metadata rejects executable objects", {
 
 test_that("group declaration without privacy remains explicit unresolved context", {
   captured <- capture_pair_warnings(
-    pair_fixture_context(groups = c("group"))
+    pair_fixture_context(groups = pair_fixture_group())
   )
   context <- captured$value
 
@@ -64,7 +67,7 @@ test_that("context fingerprints are deterministic and sensitive to declarations"
   expect_identical(first$context_id, second$context_id)
   expect_identical(
     first$context_id,
-    "ctx_389da56bb9d9ddb4c22d3943b90a3ae3f02d08fcc2e0646f08c0bfd11e64afba"
+    "ctx_dc9e00a74099a07f1d423c88c6d6ee66646a1de1207c57624cbc1428973ee9f0"
   )
   expect_false(identical(first$context_id, changed$context_id))
 })

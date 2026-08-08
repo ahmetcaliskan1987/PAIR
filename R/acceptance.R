@@ -118,7 +118,10 @@ pair_evaluate_acceptance <- function(criteria, plan, estimates, missingness, boo
     verdict <- "indeterminate"
     reason <- NA_character_
     draw_source_id <- NA_character_
-    if (criterion$registration == "post_hoc") {
+    if (estimate_row$status[[1L]] == "suppressed") {
+      verdict <- "indeterminate"
+      reason <- "privacy_suppression"
+    } else if (criterion$registration == "post_hoc") {
       verdict <- "not_evaluated"
       reason <- "post_hoc_criterion"
       issue_rows[[length(issue_rows) + 1L]] <- pair_issue(

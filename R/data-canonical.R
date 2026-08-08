@@ -547,6 +547,17 @@ pair_validate_table_semantics <- function(tables) {
         any(!conditions$expected_direction %in% .pair_canonical_allowed_values$expected_direction)) {
       pair_abort("analysis_contract_violation", "Unknown robustness expectation value.")
     }
+    if (any(!conditions$construct_review_status %in%
+            .pair_canonical_allowed_values$construct_review_status)) {
+      pair_abort(
+        "analysis_contract_violation",
+        "Construct review status must be approved, rejected, or not_reviewed.",
+        values = unique(conditions$construct_review_status[
+          !conditions$construct_review_status %in%
+            .pair_canonical_allowed_values$construct_review_status
+        ])
+      )
+    }
     invalid_direction <- conditions$expected_behavior == "invariant" &
       conditions$expected_direction != "not_applicable"
     if (any(invalid_direction)) {
@@ -554,6 +565,15 @@ pair_validate_table_semantics <- function(tables) {
         "analysis_contract_violation",
         "Invariant conditions require `expected_direction = \"not_applicable\"`.",
         rows = which(invalid_direction)
+      )
+    }
+    invalid_change <- conditions$expected_behavior == "change" &
+      conditions$expected_direction == "not_applicable"
+    if (any(invalid_change)) {
+      pair_abort(
+        "analysis_contract_violation",
+        "Change conditions require higher, lower, or either direction.",
+        rows = which(invalid_change)
       )
     }
   }

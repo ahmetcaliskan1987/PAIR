@@ -9,6 +9,44 @@
   "m3-percentile-rc95-v1", "repeatability coefficient RC95", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv"
 )
 
+.pair_m4_planned_inference_rows <- tibble::tibble(
+  validation_id = c(
+    "robustness_weighted_proportion_v1",
+    "robustness_weighted_distance_v1",
+    "relations_correlation_v1",
+    "group_lm_bootstrap_v1",
+    "group_tabular_bootstrap_v1",
+    "group_contrast_bootstrap_v1",
+    "group_proportion_bootstrap_v1",
+    "decision_proportion_bootstrap_v1",
+    "decision_transition_bootstrap_v1",
+    "decision_gold_proportion_bootstrap_v1",
+    "decision_cut_sweep_bootstrap_v1"
+  ),
+  family = c(
+    "robustness weighted proportions",
+    "robustness weighted distances",
+    "criterion association and paired contrast",
+    "group conditional linear-model contrasts",
+    "group conditional categorical tables",
+    "group reference contrasts",
+    "group failure and decision proportions",
+    "decision concordance and directional discordance",
+    "decision transitions",
+    "criterion-gated classification proportions",
+    "registered decision cut sweeps"
+  ),
+  method = "planned M2 design-aware bootstrap; no production auto inference before M4 validation",
+  status = "planned_not_validated",
+  auto_inference_enabled = FALSE,
+  evidence_file = NA_character_
+)
+
+.pair_inference_validation_registry <- vctrs::vec_rbind(
+  .pair_inference_validation_registry,
+  .pair_m4_planned_inference_rows
+)
+
 pair_inference_validation_registry <- function() {
   out <- .pair_inference_validation_registry
   out$registry_version <- pair_contract_version("inference_validation_registry")

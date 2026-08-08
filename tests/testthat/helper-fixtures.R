@@ -43,6 +43,57 @@ pair_fixture_scale <- function() {
   PAIR::pair_scale("ordinal", categories = c("1", "2"), equal_spacing = FALSE)
 }
 
+pair_fixture_group <- function(reference_level = "A", use_authorized = TRUE) {
+  PAIR::pair_group(
+    variable = "group",
+    purpose = "predeclared diagnostic screening",
+    reference_level = reference_level,
+    use_authorized = use_authorized,
+    authorization_basis = "documented study protocol",
+    authorization_provenance = list(protocol_id = "groups-v1")
+  )
+}
+
+pair_fixture_criterion <- function(
+  criterion_id = "c1",
+  unit = "response",
+  scale = pair_fixture_scale(),
+  aggregation = NULL,
+  target_relation = "independent_source"
+) {
+  PAIR::pair_criterion(
+    criterion_id = criterion_id,
+    unit = unit,
+    scale = scale,
+    expected_direction = "higher",
+    timing = "before_target",
+    source = "external assessment",
+    provenance = list(study_id = "criterion-study-v1"),
+    independence_status = "independent",
+    independence_rationale = "Collected by an external assessment process.",
+    construct_rationale = "Measures a predeclared related construct.",
+    version = "1",
+    aggregation = aggregation,
+    target_relation = target_relation
+  )
+}
+
+pair_fixture_criterion_evidence <- function() {
+  PAIR::pair_criterion_evidence(
+    criterion_id = "criterion",
+    source_identity = "external criterion study",
+    evidence_provenance = list(study_id = "gold-study-v1"),
+    independence_status = "independent",
+    independence_rationale = "The reference was produced independently.",
+    timing_relation = "before_target",
+    timing_rationale = "Collected before target scoring.",
+    construct_alignment_rationale = "Aligned through an external validation study.",
+    positive_class = "positive",
+    positive_class_source = "registered criterion protocol",
+    version = "1"
+  )
+}
+
 pair_fixture_context <- function(
   scale = pair_fixture_scale(),
   groups = NULL,

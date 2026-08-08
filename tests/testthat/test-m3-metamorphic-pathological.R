@@ -345,13 +345,14 @@ test_that("inference-validation records are present on every M3 production metho
     inference = pair_inference(reps = 49L, seed = 7L)
   ))
   registry <- PAIR:::pair_inference_validation_registry()
+  m3_registry <- registry[grepl("^m3-", registry$validation_id), , drop = FALSE]
 
   expect_true(all(!is.na(result$provenance$methods$inference_validation_id)))
   expect_true(all(result$provenance$methods$auto_inference_enabled))
   expect_true(all(result$provenance$methods$inference_validation_id %in% registry$validation_id))
-  expect_true(all(registry$status == "validated"))
-  expect_true(all(registry$auto_inference_enabled))
-  expect_true(all(registry$registry_version == 1L))
+  expect_true(all(m3_registry$status == "validated"))
+  expect_true(all(m3_registry$auto_inference_enabled))
+  expect_true(all(m3_registry$registry_version == 2L))
   expect_identical(result$plan$inference$decision, "independent_response")
 })
 
@@ -360,8 +361,9 @@ test_that("locked M3 calibration file matches the inference registry", {
   expect_true(nzchar(path))
   calibration <- utils::read.csv(path, stringsAsFactors = FALSE)
   registry <- PAIR:::pair_inference_validation_registry()
+  m3_registry <- registry[grepl("^m3-", registry$validation_id), , drop = FALSE]
 
-  expect_setequal(calibration$validation_id, registry$validation_id)
+  expect_setequal(calibration$validation_id, m3_registry$validation_id)
   expect_true(all(calibration$gate == "pass"))
   expect_true(all(calibration$trials == 300L))
   expect_true(all(calibration$n_units == 200L))

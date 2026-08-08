@@ -514,6 +514,102 @@ pair_module_row <- function(module, eligible, lifecycle, reason_code = NA_charac
   )
 }
 
+pair_robustness_manifest <- function(expectations) {
+  if (!length(expectations)) {
+    return(tibble::tibble(
+      condition_id = character(), expected_behavior = character(),
+      expected_direction = character(), construct_review_status = character(),
+      family_id = character()
+    ))
+  }
+  rows <- lapply(expectations, function(x) {
+    tibble::tibble(
+      condition_id = x$condition_id,
+      expected_behavior = x$expected_behavior,
+      expected_direction = x$expected_direction,
+      construct_review_status = x$construct_review_status,
+      family_id = if (is.null(x$family_id)) NA_character_ else x$family_id
+    )
+  })
+  out <- vctrs::vec_rbind(!!!rows)
+  if (anyDuplicated(out$condition_id)) {
+    pair_contract_error("Context robustness condition identifiers must be unique.", "robustness")
+  }
+  out[pair_row_order(out, "condition_id"), , drop = FALSE]
+}
+
+pair_validate_robustness_manifest <- function(context, conditions) {
+  expected <- pair_robustness_manifest(context$robustness)
+  if (!nrow(expected) || is.null(conditions) || !nrow(conditions)) {
+    return(invisible(FALSE))
+  }
+  observed <- conditions[, names(expected), drop = FALSE]
+  common <- intersect(expected$condition_id, observed$condition_id)
+  for (condition_id in common) {
+    lhs <- expected[expected$condition_id == condition_id, , drop = FALSE]
+    rhs <- observed[observed$condition_id == condition_id, , drop = FALSE]
+    mismatch <- vapply(setdiff(names(expected), "condition_id"), function(field) {
+      identical(lhs[[field]][[1L]], rhs[[field]][[1L]]) == FALSE
+    }, logical(1))
+    if (any(mismatch)) {
+      pair_abort(
+        "robustness_expectation_conflict",
+        "Context and conditions robustness expectations conflict.",
+        condition_id = condition_id,
+        fields = names(mismatch)[mismatch]
+      )
+    }
+  }
+  invisible(all(expected$condition_id %in% observed$condition_id) &&
+    all(observed$condition_id %in% expected$condition_id))
+}
+
+pair_validate_criterion_manifest <- function(data, context) {
+  if (is.null(data$criteria) || !nrow(data$criteria) ||
+      is.null(context$external_criteria) || !length(context$external_criteria)) {
+    return(invisible(FALSE))
+  }
+  specs <- context$external_criteria
+  ids <- vapply(specs, `[[`, character(1), "criterion_id")
+  if (anyDuplicated(ids)) {
+    pair_contract_error("Criterion specification identifiers must be unique.", "external_criteria")
+  }
+  observed_ids <- unique(data$criteria$criterion_id)
+  absent <- setdiff(observed_ids, ids)
+  if (length(absent)) {
+    pair_abort(
+      "foreign_key_violation",
+      "Canonical criterion observations do not resolve to context criterion specifications.",
+      criterion_ids = absent
+    )
+  }
+  selected <- pair_validate_criterion_selection(specs, observed_ids)
+  for (spec in selected) {
+    rows <- data$criteria[data$criteria$criterion_id == spec$criterion_id, , drop = FALSE]
+    if (any(rows$unit != spec$unit)) {
+      pair_abort(
+        "criterion_unit_mismatch",
+        "Criterion observation units disagree with the validated criterion specification.",
+        criterion_id = spec$criterion_id,
+        declared_unit = spec$unit,
+        observed_units = unique(rows$unit)
+      )
+    }
+    labels <- pair_scale_labels(rows$value)
+    if (spec$scale$type == "continuous" && !is.numeric(rows$value)) {
+      pair_abort("scale_value_mismatch", "Continuous criterion observations must be numeric.")
+    }
+    if (spec$scale$type != "continuous" && any(!is.na(labels) & !labels %in% spec$scale$categories)) {
+      pair_abort(
+        "scale_value_mismatch",
+        "Criterion observations do not match the declared criterion scale.",
+        criterion_id = spec$criterion_id
+      )
+    }
+  }
+  invisible(TRUE)
+}
+
 pair_block_row <- function(module, block_type, reason_code, detail) {
   tibble::tibble(
     module = module, block_type = block_type,
@@ -549,13 +645,13 @@ pair_build_eligibility <- function(data, context, pair_map) {
     "Stability requires explicit repeated runs or replicated source/configuration identity."
   )
   has_conditions <- !is.null(data$conditions) && nrow(data$conditions) > 0L
-  reviewed <- has_conditions && all(data$conditions$construct_review_status %in% c("reviewed", "approved", "complete"))
+  reviewed <- has_conditions && all(data$conditions$construct_review_status == "approved")
   context_expectations <- length(context$robustness) > 0L
   expectation_ids <- if (context_expectations) {
     unique(unlist(lapply(context$robustness, `[[`, "condition_id"), use.names = FALSE))
   } else character()
   linked_expectations <- has_conditions && context_expectations &&
-    all(expectation_ids %in% data$conditions$condition_id)
+    isTRUE(pair_validate_robustness_manifest(context, data$conditions))
   robust_ok <- has_conditions && reviewed && context_expectations && linked_expectations
   robust_code <- if (!has_conditions) "condition_table_missing" else
     if (!reviewed) "construct_review_missing" else
@@ -565,29 +661,44 @@ pair_build_eligibility <- function(data, context, pair_map) {
     "Robustness requires linked conditions, construct review, and context expectations."
   )
   has_criteria <- !is.null(data$criteria) && nrow(data$criteria) > 0L
-  criteria_declared <- !is.null(context$external_criteria)
-  declared_unit <- if (criteria_declared && is.list(context$external_criteria)) {
-    context$external_criteria$unit
-  } else NULL
-  observed_units <- if (has_criteria) unique(data$criteria$unit) else character()
-  unit_match <- is.null(declared_unit) || all(observed_units %in% declared_unit)
-  aggregation_match <- !has_criteria || !"person" %in% observed_units ||
-    (!is.null(context$aggregation) && context$aggregation$unit == "person")
-  relation_ok <- has_criteria && criteria_declared && unit_match && aggregation_match
+  criteria_declared <- !is.null(context$external_criteria) && length(context$external_criteria) > 0L
+  criterion_manifest_ok <- if (has_criteria && criteria_declared) {
+    isTRUE(pair_validate_criterion_manifest(data, context))
+  } else FALSE
+  leakage_free <- criteria_declared && all(vapply(
+    context$external_criteria,
+    function(x) x$target_relation != "algebraic_derivative",
+    logical(1)
+  ))
+  relation_ok <- has_criteria && criteria_declared && criterion_manifest_ok && leakage_free
   relation_code <- if (!has_criteria) "criterion_table_missing" else
-    if (!criteria_declared) "external_criteria_missing" else "aggregation_level_mismatch"
+    if (!criteria_declared) "external_criteria_missing" else
+      if (!leakage_free) "criterion_target_leakage" else "aggregation_level_mismatch"
   add(
     "relations", relation_ok, "stable", "contract", relation_code,
     "Relations require canonical criterion data and a context declaration."
   )
   groups_declared <- !is.null(context$groups)
   privacy <- groups_declared && !is.null(context$groups$privacy)
+  group_variables <- if (groups_declared) {
+    vapply(context$groups$specs, `[[`, character(1), "variable")
+  } else character()
   group_columns <- if (groups_declared && !is.null(data$persons)) {
-    all(context$groups$variables %in% names(data$persons))
+    all(group_variables %in% names(data$persons))
   } else FALSE
-  group_ok <- groups_declared && privacy && group_columns
+  reference_levels <- if (group_columns) {
+    all(vapply(context$groups$specs, function(spec) {
+      spec$reference_level %in% as.character(data$persons[[spec$variable]])
+    }, logical(1)))
+  } else FALSE
+  authorized <- groups_declared && all(vapply(
+    context$groups$specs, `[[`, logical(1), "use_authorized"
+  ))
+  group_ok <- groups_declared && privacy && group_columns && reference_levels && authorized
   group_code <- if (!groups_declared) "group_contract_missing" else
-    if (!privacy) "privacy_policy_required" else "group_columns_missing"
+    if (!privacy) "privacy_policy_required" else
+      if (!authorized) "group_use_not_authorized" else
+        if (!group_columns) "group_columns_missing" else "group_reference_level_missing"
   add(
     "groups", group_ok, "stable", "contract", group_code,
     "Group diagnostics require declared variables, persons-table columns, and disclosure policy."

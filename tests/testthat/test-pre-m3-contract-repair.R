@@ -16,7 +16,7 @@ test_that("pair_icc records five canonical decisions with backend-independent id
     first,
     c("schema_version", "icc_id", "model", "definition", "unit", "target", "aggregation")
   )
-  expect_identical(first$schema_version, 2L)
+  expect_identical(first$schema_version, 3L)
   expect_false("backend" %in% names(first))
 })
 
@@ -307,7 +307,7 @@ test_that("analysis plans preserve canonical metric selection", {
   expect_identical(first$metric_selection, first_selection)
   expect_identical(first$auto_dispatch, first_selection$auto_dispatch)
   expect_identical(first$schema_version, 2L)
-  expect_identical(first$contract_version, 2L)
+  expect_identical(first$contract_version, 3L)
 })
 
 test_that("category step distance is a public metric route, not a diagnostic", {

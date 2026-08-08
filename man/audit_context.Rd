@@ -41,9 +41,10 @@ audit_context(
 
 \item{decision_policy}{Optional \code{\link[=pair_decision_policy]{pair_decision_policy()}} policy.}
 
-\item{groups}{Optional group variables and \code{\link[=pair_privacy]{pair_privacy()}} policy.}
+\item{groups}{Optional validated \code{\link[=pair_group]{pair_group()}} specifications and
+\code{\link[=pair_privacy]{pair_privacy()}} policy.}
 
-\item{external_criteria}{Optional inert external-criterion declaration.}
+\item{external_criteria}{Optional validated \code{\link[=pair_criterion]{pair_criterion()}} specifications.}
 
 \item{facets}{Optional \code{\link[=pair_facet]{pair_facet()}} specifications.}
 

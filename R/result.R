@@ -14,7 +14,14 @@ pair_context_snapshot <- function(context) {
     intended_use = context$intended_use,
     stakes = context$stakes,
     ai_role = context$ai_role,
+    scale = context$scale,
     reference = pair_reference_policy_snapshot(NULL, context),
+    aggregation = context$aggregation,
+    decision_policy = context$decision_policy,
+    groups = context$groups,
+    external_criteria = context$external_criteria,
+    robustness = context$robustness,
+    acceptance_criteria = context$acceptance_criteria,
     allowed_terminology = context$allowed_terminology,
     plan_status = context$plan_status,
     unresolved = context$unresolved,
@@ -78,8 +85,28 @@ pair_normalize_estimates <- function(estimates, methods) {
   if (any(noncomplete & is.na(out$reason_code))) {
     pair_contract_error("Every non-complete estimate requires a reason code.", "reason_code")
   }
-  if (any(!is.na(out$reason_code))) {
-    invisible(lapply(out$reason_code[!is.na(out$reason_code)], pair_assert_estimability_reason))
+  privacy <- out$status == "suppressed"
+  if (any(privacy & out$reason_code != "privacy_suppression")) {
+    pair_contract_error("Suppressed estimates require the privacy_suppression reason.", "reason_code")
+  }
+  protected_columns <- c(
+    "estimate", "std_error", "conf_low", "conf_high",
+    "n_units", "n_pairs", "n_clusters"
+  )
+  if (any(privacy) && any(vapply(out[privacy, protected_columns, drop = FALSE], function(x) {
+    any(!is.na(x))
+  }, logical(1)))) {
+    pair_contract_error(
+      "Suppressed estimates must redact estimates, uncertainty, and sensitive denominators.",
+      "estimates"
+    )
+  }
+  if (any(!privacy & out$reason_code == "privacy_suppression", na.rm = TRUE)) {
+    pair_contract_error("Privacy suppression reason is reserved for suppressed estimates.", "reason_code")
+  }
+  estimability_reasons <- out$reason_code[!is.na(out$reason_code) & !privacy]
+  if (length(estimability_reasons)) {
+    invisible(lapply(estimability_reasons, pair_assert_estimability_reason))
   }
   if (!all(out$method_id %in% methods$method_id)) {
     pair_contract_error("Estimate method IDs must resolve in provenance methods.", "method_id")
@@ -109,7 +136,7 @@ pair_result_status <- function(estimates, estimands) {
   primary <- estimates[match(primary_ids, estimates$estimand_id), , drop = FALSE]
   required <- estimates[match(required_ids, estimates$estimand_id), , drop = FALSE]
   point_available <- is.finite(primary$estimate) & !is.na(primary$estimate) &
-    primary$status != "not_estimable"
+    primary$status %in% c("complete", "estimate_only")
   if (!length(point_available) || !any(point_available)) {
     reasons <- primary$reason_code[!is.na(primary$reason_code)]
     reason <- if (length(reasons)) reasons[[1L]] else "insufficient_units"
@@ -158,11 +185,16 @@ pair_new_result <- function(
   issues,
   evidence_claim,
   bootstrap,
+  privacy_ledger = NULL,
   call = NULL,
   analysis_class = NULL
 ) {
   if (!inherits(design, "pair_design") || !inherits(plan, "pair_analysis_plan")) {
     pair_contract_error("Result assembly requires a validated design and analysis plan.")
+  }
+  if (is.data.frame(estimates) && "status" %in% names(estimates) &&
+      any(estimates$status == "suppressed") && is.null(privacy_ledger)) {
+    pair_contract_error("Suppressed estimates require the authoritative privacy ledger.", "privacy_ledger")
   }
   if (!identical(design$design_id, plan$design_id)) {
     pair_contract_error("Analysis plan and design identities do not match.", "design")
@@ -195,6 +227,12 @@ pair_new_result <- function(
   state <- pair_result_status(estimates, plan$estimands)
   analysis_id <- pair_analysis_identity(design, plan, methods)
   artifacts <- list()
+  if (!is.null(privacy_ledger)) {
+    if (!inherits(privacy_ledger, "pair_suppression_ledger")) {
+      pair_contract_error("Result privacy ledger has an invalid class.", "privacy_ledger")
+    }
+    artifacts$privacy_ledger <- privacy_ledger
+  }
   if (isTRUE(plan$inference$request$keep_draws)) {
     artifacts$bootstrap_draws <- bootstrap$draws
     artifacts$draw_source_id <- bootstrap$draw_source_id

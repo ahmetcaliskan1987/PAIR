@@ -12,7 +12,7 @@ test_that("audit_design produces the frozen pair_design contract", {
   expect_match(design$design_id, "^design_[0-9a-f]{64}$")
   expect_identical(
     design$design_id,
-    "design_ac839a5d4725a9ec7dac7df24a0b0fb27883d6fc97aff80d0ff23a7bbc269fda"
+    "design_776a8c7437b13fbd7da979d85845f1f98edd22134d674ad992700db4687c4ad6"
   )
   expect_identical(design$data_fingerprint, design$pair_data$fingerprint)
   expect_equal(nrow(design$pair_map), 2L)
@@ -148,7 +148,7 @@ test_that("flat mapping can explicitly acknowledge numeric ID semantics", {
 
 test_that("privacy-policy absence blocks groups without aborting other modules", {
   context <- capture_pair_warnings(
-    pair_fixture_context(groups = "group")
+    pair_fixture_context(groups = pair_fixture_group())
   )$value
   design <- capture_pair_warnings(
     audit_design(pair_fixture_data(include_persons = TRUE), context = context)
@@ -185,9 +185,13 @@ test_that("privacy, decisions, relations, and G-study eligibility use explicit c
   data <- do.call(pair_data, tables)
   context <- pair_fixture_context(
     scale = pair_scale("ordinal", c("1", "2"), equal_spacing = TRUE),
-    groups = list(variables = "group", privacy = pair_privacy(2)),
-    decision_policy = pair_decision_policy(1.5, "lower_inclusive", "response"),
-    external_criteria = list(id = "c1", unit = "response"),
+    groups = list(specs = pair_fixture_group(), privacy = pair_privacy(2)),
+    decision_policy = pair_decision_policy(
+      1.5, "lower_inclusive", "response", labels = c("below", "at_or_above")
+    ),
+    external_criteria = pair_fixture_criterion(
+      scale = pair_scale("ordinal", c("1", "2"), equal_spacing = TRUE)
+    ),
     facets = pair_facet("item_id", "random", "target items")
   )
   design <- audit_design(data, context = context)
