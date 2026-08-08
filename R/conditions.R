@@ -38,14 +38,20 @@
     "robustness_expectation_conflict",
     "criterion_unit_mismatch",
     "cut_sweep_not_registered",
-    "criterion_target_leakage"
+    "criterion_target_leakage",
+    "gstudy_control_unsupported",
+    "gstudy_composite_unsupported",
+    "gstudy_fixed_facet_unsupported",
+    "gstudy_replicate_unsupported",
+    "gstudy_duplicate_run_unaggregated"
   ),
   default_severity = c(
     rep("error", 20L),
     rep("warning", 14L),
     "info",
     rep("error", 3L),
-    "warning"
+    "warning",
+    rep("error", 5L)
   ),
   strict_eligible = code %in% c(
     "id_numeric_coercion_unacknowledged",
