@@ -233,7 +233,7 @@ pair_resolve_auto_cluster <- function(design) {
   )
 }
 
-pair_resolve_inference_plan <- function(design, inference, methods) {
+pair_resolve_inference_plan <- function(design, inference, methods, module = NULL) {
   if (!inherits(inference, "pair_inference")) {
     pair_contract_error("Inference must be created by pair_inference().", "inference")
   }
@@ -243,6 +243,31 @@ pair_resolve_inference_plan <- function(design, inference, methods) {
       cluster_definition = "none", n_clusters = as.integer(NA),
       status = "complete", reason_code = NA_character_,
       dispatch = "user_requested_none",
+      contract_version = pair_contract_version("inference_contract")
+    ))
+  }
+  if (identical(module, "generalizability")) {
+    if (inference$method %in% c("cluster_bootstrap", "analytic")) {
+      pair_contract_error(
+        "Experimental G-study supports only parametric bootstrap or no inference in v0.1.",
+        "inference"
+      )
+    }
+    if (inference$method == "auto" && !all(methods$auto_inference_enabled)) {
+      return(list(
+        request = inference, method = "parametric_bootstrap", ci_type = "percentile",
+        cluster = NULL, cluster_definition = "G-study Gaussian template",
+        n_clusters = as.integer(NA), status = "not_estimable",
+        reason_code = "inference_contract_not_validated",
+        dispatch = "metric_validation_required",
+        contract_version = pair_contract_version("inference_contract")
+      ))
+    }
+    return(list(
+      request = inference, method = "parametric_bootstrap", ci_type = "percentile",
+      cluster = NULL, cluster_definition = "G-study Gaussian template",
+      n_clusters = as.integer(NA), status = "complete", reason_code = NA_character_,
+      dispatch = if (inference$method == "auto") "gstudy_parametric_bootstrap_auto" else "gstudy_parametric_bootstrap_explicit",
       contract_version = pair_contract_version("inference_contract")
     ))
   }
@@ -402,7 +427,7 @@ pair_build_analysis_plan <- function(
     }
     conditions <- pair_ordered_names(unique(conditions))
   }
-  resolved_inference <- pair_resolve_inference_plan(design, inference, methods)
+  resolved_inference <- pair_resolve_inference_plan(design, inference, methods, module = module)
   pair_new_analysis_plan(list(
     question = question,
     module = module,

@@ -42,9 +42,19 @@
   evidence_file = "inst/validation/m4-inference-validation.csv"
 )
 
+.pair_m5_gstudy_inference_row <- tibble::tibble(
+  validation_id = "m5-gstudy-parametric-bootstrap-v1",
+  family = "experimental complete-crossing Gaussian G-study templates",
+  method = "lme4 REML simulate-and-refit percentile parametric bootstrap",
+  status = "validated",
+  auto_inference_enabled = TRUE,
+  evidence_file = "inst/validation/m5-gstudy-inference-validation.csv"
+)
+
 .pair_inference_validation_registry <- vctrs::vec_rbind(
   .pair_inference_validation_registry,
-  .pair_m4_planned_inference_rows
+  .pair_m4_planned_inference_rows,
+  .pair_m5_gstudy_inference_row
 )
 
 pair_inference_validation_registry <- function() {
@@ -125,6 +135,8 @@ pair_validation_for_metric <- function(metric) {
     "decision_gold_proportion_bootstrap_v1"
   } else if (identical(metric, "cut_sweep_sensitivity_analysis")) {
     "decision_cut_sweep_bootstrap_v1"
+  } else if (metric %in% c("relative_g", "absolute_phi")) {
+    "m5-gstudy-parametric-bootstrap-v1"
   } else {
     NA_character_
   }

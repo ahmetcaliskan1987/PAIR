@@ -59,3 +59,19 @@ stopifnot(
   identical(mapped$divisors$divisors, c(n_i = 2L, n_c = 2L)),
   !any(forbidden %in% loadedNamespaces())
 )
+
+# M5 exports the experimental entry point, but the core installation must
+# still stop at the optional-backend boundary rather than loading or replacing
+# lme4. The small valid Template-C map is sufficient because the dependency
+# check occurs after contract validation and before fitting.
+if (!nzchar(system.file(package = "lme4"))) {
+  backend_condition <- tryCatch({
+    PAIR::score_gstudy(
+      design, "ai", "person_id", c("item_id", "condition_id"),
+      inference = PAIR::pair_inference("none")
+    )
+    FALSE
+  }, pair_error_backend_not_available = function(e) TRUE)
+  stopifnot(isTRUE(backend_condition))
+}
+stopifnot(!any(forbidden %in% loadedNamespaces()))

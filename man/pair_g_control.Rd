@@ -27,8 +27,7 @@ model and does not require \code{lme4} to be installed.
 }
 \description{
 \code{pair_g_control()} is the closed v0.1 control contract for the optional
-\code{lme4} G-study backend. The only supported optimizer is
-\code{"nloptwrap"} with the locked \code{NLOPT_LN_BOBYQA} algorithm. PAIR does
-not retry another optimizer and does not pass arbitrary backend controls
-through this object.
+\code{lme4} G-study backend. The only supported optimizer is \code{"nloptwrap"} with
+the locked \code{NLOPT_LN_BOBYQA} algorithm. PAIR does not retry another
+optimizer and does not pass arbitrary backend controls through this object.
 }

@@ -18,7 +18,8 @@ Description: Provides infrastructure for design-aware psychometric auditing of
     explicit optional ICC and Gwet adapter contracts. The M4 stable-modules-B
     implementation adds robustness, relations-to-other-variables, privacy-
     governed group diagnostics, and operational decision-concordance evidence.
-    G-study fitting and the Shiny interface are not yet implemented.
+    Experimental complete-crossing G-study fitting is available through an
+    optional lme4 backend; the Shiny interface is not yet implemented.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
