@@ -240,6 +240,14 @@ pair_build_m4_metric_registry <- function() {
 
 pair_m4_metric_registry <- function(module = NULL) {
   out <- .pair_m4_metric_registry
+  # The static registry declares the frozen M4 rows.  Inference activation is
+  # deliberately hydrated from the separately versioned validation registry
+  # so a passed calibration can enable a family without changing its metric,
+  # estimand, or backend contract.
+  validation <- pair_inference_validation_registry()
+  index <- match(out$inference_validation_family, validation$validation_id)
+  out$auto_inference_enabled <- !is.na(index) &
+    validation$auto_inference_enabled[index]
   if (!is.null(module)) out <- out[out$module %in% module, , drop = FALSE]
   out
 }

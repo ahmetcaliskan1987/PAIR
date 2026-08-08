@@ -1,16 +1,17 @@
-test_that("M3 exports only stable modules A among evidence APIs", {
+test_that("M4 exports the frozen stable evidence APIs without later milestones", {
   forbidden <- c(
-    "score_robustness",
-    "score_relations",
-    "group_diagnostics",
-    "decision_concordance",
     "score_gstudy",
+    "score_dstudy",
     "pair_result",
     "run_app"
   )
 
   exports <- getNamespaceExports("PAIR")
-  expect_true(all(c("score_agreement", "score_differences", "score_stability") %in% exports))
+  expect_true(all(c(
+    "score_agreement", "score_differences", "score_stability",
+    "score_robustness", "score_relations", "group_diagnostics",
+    "decision_concordance"
+  ) %in% exports))
   expect_false(any(forbidden %in% exports))
 })
 

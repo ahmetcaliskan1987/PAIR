@@ -162,8 +162,11 @@ pair_redact_keyed_table <- function(x, ledger) {
       x[[column]][suppress] <- NA
     }
   }
-  if ("status" %in% names(x)) x$status[suppress] <- "suppressed"
-  if ("reason_code" %in% names(x)) x$reason_code[suppress] <- "privacy_suppression"
+  # `status`/`reason_code` are result-schema fields only when a table carries
+  # an estimand/cell key.  Diagnostics such as the assumptions table use a
+  # different status vocabulary and must not be overwritten by redaction.
+  if (length(keys) && "status" %in% names(x)) x$status[suppress] <- "suppressed"
+  if (length(keys) && "reason_code" %in% names(x)) x$reason_code[suppress] <- "privacy_suppression"
   x
 }
 

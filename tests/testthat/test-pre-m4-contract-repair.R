@@ -450,7 +450,7 @@ test_that("classification orientation and denominator-zero semantics are frozen"
   expect_true(all(grepl("not_estimable", gold$missing_data_semantics)))
 })
 
-test_that("M4 registry is complete, deterministic, and estimator-free", {
+test_that("M4 registry is complete, deterministic, and validation-gated", {
   registry <- PAIR:::pair_m4_metric_registry()
   required <- c(
     "module", "metric_id", "method_id", "formula_version", "formula",
@@ -463,7 +463,7 @@ test_that("M4 registry is complete, deterministic, and estimator-free", {
   expect_setequal(unique(registry$module), c("robustness", "relations", "groups", "decisions"))
   expect_identical(anyDuplicated(registry$method_id), 0L)
   expect_true(all(registry$registry_version == 3L))
-  expect_false(any(registry$auto_inference_enabled))
+  expect_true(all(registry$auto_inference_enabled))
   expect_true(all(registry$backend == "pair_native"))
   inference_registry <- PAIR:::pair_inference_validation_registry()
   m4_validation <- inference_registry[
@@ -473,14 +473,14 @@ test_that("M4 registry is complete, deterministic, and estimator-free", {
     m4_validation$validation_id,
     unique(registry$inference_validation_family)
   )
-  expect_true(all(m4_validation$status == "planned_not_validated"))
-  expect_false(any(m4_validation$auto_inference_enabled))
+  expect_true(all(m4_validation$status == "validated"))
+  expect_true(all(m4_validation$auto_inference_enabled))
   expect_true(all(c("robustness", "relations", "groups", "decisions") %in%
     PAIR:::pair_m4_auto_dispatch_registry()$module))
 
   namespace <- asNamespace("PAIR")
-  expect_false(exists("score_robustness", namespace, inherits = FALSE))
-  expect_false(exists("score_relations", namespace, inherits = FALSE))
-  expect_false(exists("group_diagnostics", namespace, inherits = FALSE))
-  expect_false(exists("decision_concordance", namespace, inherits = FALSE))
+  expect_true(exists("score_robustness", namespace, inherits = FALSE))
+  expect_true(exists("score_relations", namespace, inherits = FALSE))
+  expect_true(exists("group_diagnostics", namespace, inherits = FALSE))
+  expect_true(exists("decision_concordance", namespace, inherits = FALSE))
 })

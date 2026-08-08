@@ -36,10 +36,10 @@
     "criterion-gated classification proportions",
     "registered decision cut sweeps"
   ),
-  method = "planned M2 design-aware bootstrap; no production auto inference before M4 validation",
-  status = "planned_not_validated",
-  auto_inference_enabled = FALSE,
-  evidence_file = NA_character_
+  method = "validated M2 design-aware percentile cluster bootstrap",
+  status = "validated",
+  auto_inference_enabled = TRUE,
+  evidence_file = "inst/validation/m4-inference-validation.csv"
 )
 
 .pair_inference_validation_registry <- vctrs::vec_rbind(
@@ -85,6 +85,46 @@ pair_validation_for_metric <- function(metric) {
     "m3-percentile-icc-v1"
   } else if (identical(metric, "repeatability_coefficient")) {
     "m3-percentile-rc95-v1"
+  } else if (metric %in% c(
+    "unchanged_rate", "higher_rate", "equal_rate", "lower_rate",
+    "invariance_success_rate", "expected_change_detection_rate", "direction_compliance"
+  )) {
+    "robustness_weighted_proportion_v1"
+  } else if (metric %in% c(
+    "mean_signed_change", "median_signed_change",
+    "mean_absolute_change", "median_absolute_change"
+  )) {
+    "robustness_weighted_distance_v1"
+  } else if (metric %in% c(
+    "pearson_correlation", "spearman_correlation", "point_biserial_correlation"
+  )) {
+    "relations_correlation_v1"
+  } else if (metric %in% c(
+    "group_difference_at_center", "comparator_slope", "group_comparator_interaction"
+  )) {
+    "group_lm_bootstrap_v1"
+  } else if (metric %in% c(
+    "conditional_higher_rate", "conditional_equal_rate", "conditional_lower_rate",
+    "conditional_transition_probability"
+  )) {
+    "group_tabular_bootstrap_v1"
+  } else if (identical(metric, "reference_group_contrast")) {
+    "group_contrast_bootstrap_v1"
+  } else if (metric %in% c("group_failure_rate", "group_decision_concordance")) {
+    "group_proportion_bootstrap_v1"
+  } else if (metric %in% c(
+    "decision_concordance_rate", "target_higher_decision_rate", "target_lower_decision_rate"
+  )) {
+    "decision_proportion_bootstrap_v1"
+  } else if (identical(metric, "decision_transition_probability")) {
+    "decision_transition_bootstrap_v1"
+  } else if (metric %in% c(
+    "criterion_sensitivity", "criterion_specificity", "criterion_accuracy", "criterion_ppv",
+    "criterion_npv", "criterion_false_positive_rate", "criterion_false_negative_rate"
+  )) {
+    "decision_gold_proportion_bootstrap_v1"
+  } else if (identical(metric, "cut_sweep_sensitivity_analysis")) {
+    "decision_cut_sweep_bootstrap_v1"
   } else {
     NA_character_
   }
