@@ -194,15 +194,72 @@ pair_validate_gstudy_fixed_facets <- function(template, fixed_facets) {
     c("one_facet", "two_facet", "person_item_condition"),
     "template"
   )
-  if (identical(template, "person_item_condition") && !is.null(fixed_facets)) {
+  if (!is.null(fixed_facets)) {
     pair_abort(
       "gstudy_fixed_facet_unsupported",
-      "Template C does not include fixed condition contrasts in its G/Phi universe; analyze named levels separately.",
+      "v0.1 G-study templates permit only all-random measurement facets; analyze named fixed levels separately.",
       field = "fixed_facets",
       template = template
     )
   }
   invisible(fixed_facets)
+}
+
+pair_validate_gstudy_template_design <- function(
+  template,
+  object,
+  random_facets,
+  fixed_facets = NULL,
+  replicate = NULL
+) {
+  pair_assert_choice(
+    template,
+    c("one_facet", "two_facet", "person_item_condition"),
+    "template"
+  )
+  if (!pair_is_scalar_character(object) || !identical(object, "person_id")) {
+    pair_abort(
+      "analysis_contract_violation",
+      "v0.1 experimental G-study fixes the object of measurement as {.val person_id}.",
+      field = "object",
+      template = template,
+      reason_code = "object_not_person"
+    )
+  }
+  expected_n_facets <- switch(
+    template,
+    one_facet = 1L,
+    two_facet = 2L,
+    person_item_condition = 2L
+  )
+  valid_facets <- is.character(random_facets) &&
+    length(random_facets) == expected_n_facets && !anyNA(random_facets) &&
+    all(nzchar(random_facets)) && !anyDuplicated(random_facets) &&
+    !"person_id" %in% random_facets
+  if (!valid_facets) {
+    pair_abort(
+      "analysis_contract_violation",
+      "The selected G-study template requires exactly {.val {expected_n_facets}} unique all-random measurement facets.",
+      field = "random_facets",
+      template = template,
+      reason_code = "random_facet_template_mismatch",
+      expected_n_facets = expected_n_facets
+    )
+  }
+  pair_validate_gstudy_fixed_facets(template, fixed_facets)
+  pair_validate_gstudy_replicate(replicate)
+
+  list(
+    template_id = template,
+    object = "person_id",
+    random_facets = random_facets,
+    all_random = TRUE,
+    complete_crossing_required = TRUE,
+    nested_facets_supported = FALSE,
+    mixed_facet_roles_supported = FALSE,
+    explicit_replicate_supported = FALSE,
+    composite = pair_validate_gstudy_composite(NULL)
+  )
 }
 
 pair_validate_gstudy_replicate <- function(replicate) {
@@ -230,6 +287,14 @@ pair_validate_gstudy_observation_cells <- function(
       anyDuplicated(fields) || !all(fields %in% names(observations))) {
     pair_contract_error("G-study cell fields must be unique observed columns.", "random_facets")
   }
+  if (anyNA(observations[fields])) {
+    pair_abort(
+      "analysis_contract_violation",
+      "G-study object and random-facet cell fields must be observed; incomplete crossing is unsupported in v0.1.",
+      field = "observations",
+      reason_code = "incomplete_crossing"
+    )
+  }
   duplicated_cell <- duplicated(observations[fields]) |
     duplicated(observations[fields], fromLast = TRUE)
   if (any(duplicated_cell)) {
@@ -250,24 +315,86 @@ pair_validate_gstudy_observation_cells <- function(
   )
 }
 
+pair_gstudy_current_design_divisors <- function(
+  template,
+  observations,
+  object,
+  random_facets,
+  aggregation_provenance = NULL
+) {
+  contract <- pair_validate_gstudy_template_design(
+    template = template,
+    object = object,
+    random_facets = random_facets
+  )
+  cells <- pair_validate_gstudy_observation_cells(
+    observations = observations,
+    object = contract$object,
+    random_facets = contract$random_facets,
+    aggregation_provenance = aggregation_provenance
+  )
+  field_counts <- vapply(
+    cells$cell_fields,
+    function(field) length(unique(observations[[field]])),
+    integer(1L)
+  )
+  if (any(field_counts < 2L)) {
+    pair_abort(
+      "analysis_contract_violation",
+      "v0.1 G-study requires at least two observed levels for the person object and each random facet.",
+      field = "observations",
+      template = template,
+      reason_code = "insufficient_facet_levels",
+      field_counts = field_counts
+    )
+  }
+  expected_cells <- prod(field_counts)
+  if (!identical(cells$n_cells, as.integer(expected_cells))) {
+    pair_abort(
+      "analysis_contract_violation",
+      "v0.1 G-study templates require complete, fully crossed observed cells; sparse or nested designs are unsupported.",
+      field = "observations",
+      template = template,
+      reason_code = "incomplete_or_nonfully_crossed_design",
+      observed_cells = cells$n_cells,
+      expected_cells = as.integer(expected_cells)
+    )
+  }
+  divisor_ids <- switch(
+    template,
+    one_facet = "n_f",
+    two_facet = c("n_a", "n_b"),
+    person_item_condition = c("n_i", "n_c")
+  )
+  divisors <- stats::setNames(
+    as.integer(field_counts[contract$random_facets]),
+    divisor_ids
+  )
+  list(
+    template_id = template,
+    object = contract$object,
+    random_facets = contract$random_facets,
+    n_person = unname(as.integer(field_counts[[contract$object]])),
+    divisors = divisors,
+    n_cells = cells$n_cells,
+    complete_fully_crossed = TRUE,
+    aggregation_provenance = cells$aggregation_provenance
+  )
+}
+
 pair_gstudy_template_registry <- function() {
   tibble::tibble(
     template_id = c("one_facet", "two_facet", "person_item_condition"),
-    contract_status = c(
-      "blocked_missing_component_divisor_contract",
-      "blocked_missing_component_divisor_contract",
-      "frozen"
-    ),
-    object = c("declared_object", "declared_object", "person_id"),
+    contract_status = c("frozen", "frozen", "frozen"),
+    object = c("person_id", "person_id", "person_id"),
     random_facet_count = c(1L, 2L, 2L),
     complete_crossing_required = c(TRUE, TRUE, TRUE),
     explicit_replicate_supported = c(FALSE, FALSE, FALSE),
-    fixed_facets_supported = c(NA, NA, FALSE),
-    blocker = c(
-      "Relative/absolute component and divisor table is not frozen.",
-      "Relative/absolute component and divisor table is not frozen.",
-      NA_character_
-    ),
+    fixed_facets_supported = c(FALSE, FALSE, FALSE),
+    all_random_required = c(TRUE, TRUE, TRUE),
+    nested_facets_supported = c(FALSE, FALSE, FALSE),
+    mixed_facet_roles_supported = c(FALSE, FALSE, FALSE),
+    blocker = NA_character_,
     contract_version = pair_contract_version("gstudy_template_contract")
   )
 }
@@ -279,24 +406,46 @@ pair_gstudy_contract_blockers <- function() {
 
 pair_gstudy_method_registry <- function() {
   tibble::tibble(
-    template_id = "person_item_condition",
-    method_id = "pair_gstudy_person_item_condition_reml_v1",
+    template_id = c("one_facet", "two_facet", "person_item_condition"),
+    method_id = c(
+      "pair_gstudy_one_facet_reml_v1",
+      "pair_gstudy_two_facet_reml_v1",
+      "pair_gstudy_person_item_condition_reml_v1"
+    ),
     backend_id = "lme4_gstudy_reml",
-    model_notation = paste0(
+    model_notation = c(
+      "Y_pf = mu + P_p + F_f + PF_pf,e",
+      "Y_pab = mu + P_p + A_a + B_b + PA_pa + PB_pb + AB_ab + PAB_pab,e",
       "Y_pic = mu + P_p + I_i + C_c + PI_pi + PC_pc + IC_ic + PIC_pic,e"
     ),
-    lme4_formula = paste0(
-      "score ~ 1 + (1|person_id) + (1|item_id) + (1|condition_id) + ",
-      "(1|person_id:item_id) + (1|person_id:condition_id) + ",
-      "(1|item_id:condition_id)"
+    lme4_formula = c(
+      "score ~ 1 + (1|person_id) + (1|{facet})",
+      paste0(
+        "score ~ 1 + (1|person_id) + (1|{facet_a}) + (1|{facet_b}) + ",
+        "(1|person_id:{facet_a}) + (1|person_id:{facet_b}) + ",
+        "(1|{facet_a}:{facet_b})"
+      ),
+      paste0(
+        "score ~ 1 + (1|person_id) + (1|item_id) + (1|condition_id) + ",
+        "(1|person_id:item_id) + (1|person_id:condition_id) + ",
+        "(1|item_id:condition_id)"
+      )
     ),
-    residual_mapping = "lme4 residual = sigma2_PIC,e",
+    residual_mapping = c(
+      "lme4 residual = sigma2_PF,e",
+      "lme4 residual = sigma2_PAB,e",
+      "lme4 residual = sigma2_PIC,e"
+    ),
     reml = TRUE,
     complete_crossing_required = TRUE,
     current_design_only = TRUE,
-    composite = "NULL: equal-weighted arithmetic mean over eligible unique observed item and condition levels",
+    composite = c(
+      "NULL: equal-weighted arithmetic mean over eligible unique observed facet levels",
+      "NULL: equal-weighted arithmetic mean over eligible unique observed facet_A and facet_B levels",
+      "NULL: equal-weighted arithmetic mean over eligible unique observed item and condition levels"
+    ),
     replicate_policy = "explicit replicate unsupported; duplicate cells must be pre-aggregated with provenance",
-    fixed_facet_policy = "unsupported; analyze named levels separately",
+    fixed_facet_policy = "unsupported; all measurement facets must be random; analyze named levels separately",
     optimizer = "nloptwrap/NLOPT_LN_BOBYQA",
     negative_component_policy = "preserve and mark nonidentifiable; never truncate, drop, or reclassify",
     boundary_component_policy = "preserve zero and report singularity using registered tolerance",
@@ -306,50 +455,82 @@ pair_gstudy_method_registry <- function() {
 
 pair_gstudy_component_registry <- function() {
   tibble::tibble(
-    template_id = "person_item_condition",
+    template_id = c(
+      rep("one_facet", 3L), rep("two_facet", 7L),
+      rep("person_item_condition", 7L)
+    ),
     component_id = c(
-      "sigma2_P", "sigma2_I", "sigma2_C", "sigma2_PI",
-      "sigma2_PC", "sigma2_IC", "sigma2_PIC_e"
+      "sigma2_P", "sigma2_F", "sigma2_PF_e",
+      "sigma2_P", "sigma2_A", "sigma2_B", "sigma2_PA", "sigma2_PB", "sigma2_AB", "sigma2_PAB_e",
+      "sigma2_P", "sigma2_I", "sigma2_C", "sigma2_PI", "sigma2_PC", "sigma2_IC", "sigma2_PIC_e"
     ),
     model_term = c(
-      "person_id", "item_id", "condition_id", "person_id:item_id",
-      "person_id:condition_id", "item_id:condition_id", "residual"
+      "person_id", "{facet}", "residual",
+      "person_id", "{facet_a}", "{facet_b}", "person_id:{facet_a}", "person_id:{facet_b}", "{facet_a}:{facet_b}", "residual",
+      "person_id", "item_id", "condition_id", "person_id:item_id", "person_id:condition_id", "item_id:condition_id", "residual"
     ),
     component_role = c(
-      "object", "absolute_error", "absolute_error", "relative_and_absolute_error",
-      "relative_and_absolute_error", "absolute_error", "relative_and_absolute_error"
+      "object", "absolute_error", "relative_and_absolute_error",
+      "object", "absolute_error", "absolute_error", "relative_and_absolute_error", "relative_and_absolute_error", "absolute_error", "relative_and_absolute_error",
+      "object", "absolute_error", "absolute_error", "relative_and_absolute_error", "relative_and_absolute_error", "absolute_error", "relative_and_absolute_error"
     ),
-    relative_divisor = c(NA, NA, NA, "n_i", "n_c", NA, "n_i*n_c"),
-    absolute_divisor = c(NA, "n_i", "n_c", "n_i", "n_c", "n_i*n_c", "n_i*n_c"),
+    relative_divisor = c(
+      NA, NA, "n_f",
+      NA, NA, NA, "n_a", "n_b", NA, "n_a*n_b",
+      NA, NA, NA, "n_i", "n_c", NA, "n_i*n_c"
+    ),
+    absolute_divisor = c(
+      NA, "n_f", "n_f",
+      NA, "n_a", "n_b", "n_a", "n_b", "n_a*n_b", "n_a*n_b",
+      NA, "n_i", "n_c", "n_i", "n_c", "n_i*n_c", "n_i*n_c"
+    ),
     contract_version = pair_contract_version("estimand_contract")
   )
 }
 
 pair_gstudy_estimand_registry <- function() {
   tibble::tibble(
-    template_id = "person_item_condition",
-    estimand_id = c("relative_g", "absolute_phi"),
-    decision_use = c("relative", "absolute"),
+    template_id = rep(
+      c("one_facet", "two_facet", "person_item_condition"),
+      each = 2L
+    ),
+    estimand_id = rep(c("relative_g", "absolute_phi"), 3L),
+    decision_use = rep(c("relative", "absolute"), 3L),
     object_variance = "sigma2_P",
     error_variance = c(
+      "sigma2_PF_e/n_f",
+      "(sigma2_F + sigma2_PF_e)/n_f",
+      "sigma2_PA/n_a + sigma2_PB/n_b + sigma2_PAB_e/(n_a*n_b)",
+      paste0(
+        "sigma2_A/n_a + sigma2_B/n_b + sigma2_AB/(n_a*n_b) + ",
+        "sigma2_PA/n_a + sigma2_PB/n_b + sigma2_PAB_e/(n_a*n_b)"
+      ),
       "sigma2_PI/n_i + sigma2_PC/n_c + sigma2_PIC_e/(n_i*n_c)",
       paste0(
         "sigma2_I/n_i + sigma2_C/n_c + sigma2_IC/(n_i*n_c) + ",
         "sigma2_PI/n_i + sigma2_PC/n_c + sigma2_PIC_e/(n_i*n_c)"
       )
     ),
-    coefficient_formula = c(
-      "sigma2_P/(sigma2_P+delta2)",
-      "sigma2_P/(sigma2_P+Delta2)"
+    coefficient_formula = rep(
+      c("sigma2_P/(sigma2_P+delta2)", "sigma2_P/(sigma2_P+Delta2)"),
+      3L
     ),
-    item_divisor = "n_i = eligible unique observed item count",
-    condition_divisor = "n_c = eligible unique observed condition count",
+    divisor_1 = c(
+      rep("n_f = eligible unique observed facet count", 2L),
+      rep("n_a = eligible unique observed facet_A count", 2L),
+      rep("n_i = eligible unique observed item count", 2L)
+    ),
+    divisor_2 = c(
+      rep(NA_character_, 2L),
+      rep("n_b = eligible unique observed facet_B count", 2L),
+      rep("n_c = eligible unique observed condition count", 2L)
+    ),
     denominator_failure_status = "not_estimable",
     denominator_failure_reason_code = "zero_denominator",
-    interpretation = c(
+    interpretation = rep(c(
       "Relative ordering in the declared current observed design; no reliability verdict.",
       "Absolute decisions in the declared current observed design; no reliability verdict."
-    ),
+    ), 3L),
     contract_version = pair_contract_version("estimand_contract")
   )
 }
@@ -393,10 +574,14 @@ pair_gstudy_result_provenance_contract <- function(control = NULL) {
       singularity = backend$singularity
     ),
     required_result_fields = c(
-      "template_id", "model_notation", "lme4_formula", "facet_roles",
+      "template_id", "method_id", "estimand_id", "model_notation", "lme4_formula", "facet_roles",
       "component_mapping", "divisors", "composite", "convergence",
       "singularity", "variance_components", "relative_error",
       "absolute_error", "interpretation_limits"
-    )
+    ),
+    template_registry = pair_gstudy_template_registry(),
+    method_registry = pair_gstudy_method_registry(),
+    component_registry = pair_gstudy_component_registry(),
+    estimand_registry = pair_gstudy_estimand_registry()
   )
 }

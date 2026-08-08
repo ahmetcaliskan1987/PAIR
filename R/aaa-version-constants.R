@@ -8,9 +8,9 @@
   design_contract = 2L,
   analysis_plan_schema = 2L,
   analysis_plan_contract = 3L,
-  estimand_contract = 4L,
+  estimand_contract = 5L,
   backend_registry = 4L,
-  method_registry = 4L,
+  method_registry = 5L,
   inference_validation_registry = 3L,
   inference_contract = 1L,
   resample_contract = 1L,
@@ -21,7 +21,7 @@
   fingerprint = 1L,
   fingerprint_algorithm = "sha256",
   gstudy_control_contract = 1L,
-  gstudy_template_contract = 1L
+  gstudy_template_contract = 2L
 )
 
 #' Return PAIR's internal contract versions

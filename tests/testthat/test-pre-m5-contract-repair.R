@@ -96,9 +96,9 @@ test_that("composite is current-design NULL only", {
 })
 
 test_that("Template C method, components, divisors, and provenance are frozen", {
-  method <- PAIR:::pair_gstudy_method_registry()
-  components <- PAIR:::pair_gstudy_component_registry()
-  estimands <- PAIR:::pair_gstudy_estimand_registry()
+  method <- subset(PAIR:::pair_gstudy_method_registry(), template_id == "person_item_condition")
+  components <- subset(PAIR:::pair_gstudy_component_registry(), template_id == "person_item_condition")
+  estimands <- subset(PAIR:::pair_gstudy_estimand_registry(), template_id == "person_item_condition")
   provenance <- PAIR:::pair_gstudy_result_provenance_contract()
 
   expect_identical(method$template_id, "person_item_condition")
@@ -134,9 +134,13 @@ test_that("Template C method, components, divisors, and provenance are frozen", 
     provenance$required_result_fields))
 })
 
-test_that("Template C rejects fixed facets and every template rejects explicit replicate", {
+test_that("every template rejects fixed facets and explicit replicate", {
   expect_error(
     PAIR:::pair_validate_gstudy_fixed_facets("person_item_condition", "model_id"),
+    class = "pair_error_gstudy_fixed_facet_unsupported"
+  )
+  expect_error(
+    PAIR:::pair_validate_gstudy_fixed_facets("one_facet", "condition_id"),
     class = "pair_error_gstudy_fixed_facet_unsupported"
   )
   expect_silent(PAIR:::pair_validate_gstudy_fixed_facets("person_item_condition", NULL))
@@ -187,10 +191,16 @@ test_that("G-study denominator failures preserve not-estimable semantics", {
   )
 })
 
-test_that("one- and two-facet tables remain explicit pre-M5 blockers", {
+test_that("all supported G-study template tables are frozen", {
   blockers <- PAIR:::pair_gstudy_contract_blockers()
-  expect_identical(blockers$template_id, c("one_facet", "two_facet"))
-  expect_true(all(blockers$contract_status == "blocked_missing_component_divisor_contract"))
+  templates <- PAIR:::pair_gstudy_template_registry()
+  expect_equal(nrow(blockers), 0L)
+  expect_identical(templates$template_id, c("one_facet", "two_facet", "person_item_condition"))
+  expect_true(all(templates$contract_status == "frozen"))
+  expect_true(all(templates$all_random_required))
+  expect_true(all(templates$complete_crossing_required))
+  expect_false(any(templates$fixed_facets_supported))
+  expect_false(any(templates$nested_facets_supported))
 })
 
 test_that("Pre-M5 repair does not expose the estimator or later milestones", {
