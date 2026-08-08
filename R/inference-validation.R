@@ -1,0 +1,58 @@
+.pair_inference_validation_registry <- tibble::tribble(
+  ~validation_id, ~family, ~method, ~status, ~auto_inference_enabled, ~evidence_file,
+  "m3-percentile-proportion-v1", "proportion and transition cells", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv",
+  "m3-percentile-kappa-v1", "unweighted and weighted kappa", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv",
+  "m3-percentile-numeric-v1", "paired location and error summaries", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv",
+  "m3-percentile-association-v1", "CCC, calibration, and Bland-Altman summaries", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv",
+  "m3-percentile-ac-v1", "explicit Gwet AC1/AC2 adapters", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv",
+  "m3-percentile-icc-v1", "explicit supported ICC adapters", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv",
+  "m3-percentile-rc95-v1", "repeatability coefficient RC95", "paired cluster percentile bootstrap", "validated", TRUE, "inst/validation/m3-inference-validation.csv"
+)
+
+pair_inference_validation_registry <- function() {
+  out <- .pair_inference_validation_registry
+  out$registry_version <- pair_contract_version("inference_validation_registry")
+  out
+}
+
+pair_validation_for_metric <- function(metric) {
+  id <- if (metric %in% c(
+    "exact_agreement", "confusion_2x2", "adjacent_agreement",
+    "transition_matrix", "higher_proportion", "equal_proportion",
+    "lower_proportion", "transition_probabilities",
+    "conditional_transition_pattern", "extreme_category_inward_movement",
+    "response_switch_rate", "facet_pair_coverage"
+  )) {
+    "m3-percentile-proportion-v1"
+  } else if (metric %in% c(
+    "cohen_kappa", "linear_weighted_kappa", "quadratic_weighted_kappa"
+  )) {
+    "m3-percentile-kappa-v1"
+  } else if (metric %in% c(
+    "mean_paired_difference", "mean_signed_difference", "median_signed_difference",
+    "mae", "rmse", "category_step_distance", "standardized_mean_difference",
+    "within_response_range", "within_response_sd", "within_response_mad"
+  )) {
+    "m3-percentile-numeric-v1"
+  } else if (metric %in% c(
+    "lin_ccc", "bland_altman_mean_difference",
+    "bland_altman_limits_of_agreement", "conditional_mean_difference",
+    "calibration_intercept", "calibration_slope", "spread_compression_pattern",
+    "bland_altman_trend"
+  )) {
+    "m3-percentile-association-v1"
+  } else if (grepl("^gwet_ac", metric)) {
+    "m3-percentile-ac-v1"
+  } else if (identical(metric, "icc")) {
+    "m3-percentile-icc-v1"
+  } else if (identical(metric, "repeatability_coefficient")) {
+    "m3-percentile-rc95-v1"
+  } else {
+    NA_character_
+  }
+  if (is.na(id)) return(list(id = NA_character_, enabled = FALSE))
+  row <- .pair_inference_validation_registry[
+    .pair_inference_validation_registry$validation_id == id, , drop = FALSE
+  ]
+  list(id = id, enabled = isTRUE(row$auto_inference_enabled[[1L]]))
+}

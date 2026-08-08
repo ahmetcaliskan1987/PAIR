@@ -1,0 +1,8 @@
+validation_id,metric,design,n_units,trials,bootstrap_reps,nominal,coverage,mc_low,mc_high,mean_bias,mean_interval_width,failure_rate,gate
+m3-percentile-numeric-v1,mean_signed_difference,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.95,0.918872642829236,0.971748798031504,-0.00220219491472297,0.164708566436055,0,pass
+m3-percentile-proportion-v1,exact_agreement,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.96,0.931171011810504,0.979163423693586,0.000600000000000009,0.0972166666666667,0,pass
+m3-percentile-kappa-v1,cohen_kappa,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.943333333333333,0.910819595565837,0.966646688483315,0.000298905323155256,0.195263202900335,0,pass
+m3-percentile-association-v1,lin_ccc,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.946666666666667,0.914833235090486,0.969211680226522,-0.000833153125254165,0.0572657366431056,0,pass
+m3-percentile-rc95-v1,repeatability_coefficient,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.933333333333333,0.898914354788592,0.958805983786101,-0.000680339471055268,0.214798434767421,0,pass
+m3-percentile-ac-v1,gwet_ac1,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.946666666666667,0.914833235090486,0.969211680226522,-0.00385505275398044,0.195143031491743,0,pass
+m3-percentile-icc-v1,icc,"independent response cluster; paired percentile bootstrap",200,300,499,0.95,0.953333333333333,0.922940161893641,0.974255350532769,0.000310950284326862,0.0435559951260894,0,pass

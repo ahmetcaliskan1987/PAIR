@@ -542,8 +542,9 @@ pair_build_eligibility <- function(data, context, pair_map) {
     c("source", "rater_id", "model_id", "prompt_id"), names(data$scoring_configs)
   )]
   replicated_config <- anyDuplicated(config_identity) > 0L
+  named_condition_variation <- any(table(data$scoring_configs$source) >= 2L)
   add(
-    "stability", run_variation || replicated_config, "stable", "contract",
+    "stability", run_variation || replicated_config || named_condition_variation, "stable", "contract",
     "repeated_measure_structure_missing",
     "Stability requires explicit repeated runs or replicated source/configuration identity."
   )

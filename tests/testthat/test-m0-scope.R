@@ -1,8 +1,5 @@
-test_that("M2 does not export evidence, result constructors, or UI APIs", {
+test_that("M3 exports only stable modules A among evidence APIs", {
   forbidden <- c(
-    "score_agreement",
-    "score_differences",
-    "score_stability",
     "score_robustness",
     "score_relations",
     "group_diagnostics",
@@ -12,7 +9,9 @@ test_that("M2 does not export evidence, result constructors, or UI APIs", {
     "run_app"
   )
 
-  expect_false(any(forbidden %in% getNamespaceExports("PAIR")))
+  exports <- getNamespaceExports("PAIR")
+  expect_true(all(c("score_agreement", "score_differences", "score_stability") %in% exports))
+  expect_false(any(forbidden %in% exports))
 })
 
 test_that("M2 namespace does not load heavy optional engines", {

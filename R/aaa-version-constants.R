@@ -11,6 +11,7 @@
   estimand_contract = 2L,
   backend_registry = 2L,
   method_registry = 2L,
+  inference_validation_registry = 1L,
   inference_contract = 1L,
   resample_contract = 1L,
   rng_contract = 1L,
