@@ -33,3 +33,6 @@ A \code{pair_decision_concordance} / \code{pair_result} object.
 \description{
 Evaluate operational decision concordance under a frozen policy
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

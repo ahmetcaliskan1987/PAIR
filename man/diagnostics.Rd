@@ -17,3 +17,6 @@ The stored diagnostics list.
 \description{
 Extract diagnostics from a PAIR result
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

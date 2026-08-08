@@ -1,29 +1,27 @@
 Package: PAIR
 Title: Psychometric Auditing of Human and Automated Scores
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R:
     c(person(given = "Ahmet", family = "Çalışkan",
              email = "ahmetcaliskan1987@gmail.com", role = c("aut", "cre")),
       person(given = "Abdullah Faruk", family = "Kılıç",
              email = "afarukkilic@trakya.edu.tr", role = "aut"))
-Description: Provides infrastructure for design-aware psychometric auditing of
-    pre-generated human and automated scores. The package is developed around
-    explicit context, provenance, design, uncertainty, and interpretation
-    contracts. This development version implements M1 configuration, context,
-    canonical relational-data, fingerprint, validation, and observable-design
-    contracts together with the M2 canonical analysis plan, common result,
-    deterministic resampling, and criterion-level acceptance infrastructure.
-    The M3 stable-modules-A implementation provides scale-aware agreement,
-    differences, and observed repeatability/reproducibility evidence with
-    explicit optional ICC and Gwet adapter contracts. The M4 stable-modules-B
-    implementation adds robustness, relations-to-other-variables, privacy-
-    governed group diagnostics, and operational decision-concordance evidence.
-    Experimental complete-crossing G-study fitting is available through an
-    optional lme4 backend. An optional local Shiny presentation layer delegates
-    canonical validation, evidence execution, and disclosure control to the
-    same R engine without embedding raw canonical data in results.
+Description: Provides design-aware psychometric auditing for pre-generated
+    human and automated scores. It records audit context, provenance, canonical
+    relational data, and observable design before producing scale-aware evidence
+    about agreement, score differences, repeatability or reproducibility,
+    robustness, relations to declared external criteria, disclosure-governed
+    group patterns, and operational decision concordance. Results retain
+    estimability, uncertainty, acceptance-criterion, and interpretation-limit
+    metadata rather than producing an overall quality score or approval
+    decision. Experimental complete-crossing G-study fitting is available
+    conditionally through 'lme4'. An optional local 'shiny' presentation layer
+    delegates validation, analysis, and disclosure control to the same engine.
 License: MIT + file LICENSE
 Encoding: UTF-8
+Language: en-US
+URL: https://github.com/ahmetcaliskan1987/PAIR
+BugReports: https://github.com/ahmetcaliskan1987/PAIR/issues
 Depends:
     R (>= 4.2.0)
 Imports:
@@ -55,3 +53,4 @@ Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 ByteCompile: true
+VignetteBuilder: knitr

@@ -32,3 +32,6 @@ A validated \code{pair_scale_spec} object.
 \description{
 Define the score scale for a PAIR audit
 }
+\examples{
+pair_scale("binary", c("no", "yes"), positive_category = "yes")
+}

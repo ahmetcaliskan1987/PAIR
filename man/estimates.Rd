@@ -17,3 +17,6 @@ The stored estimates table; no calculation is performed.
 \description{
 Extract estimates from a PAIR result
 }
+\examples{
+vignette("getting-started", package = "PAIR")
+}

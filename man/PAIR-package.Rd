@@ -7,18 +7,29 @@
 \title{PAIR: Psychometric Auditing of Human and Automated Scores}
 \description{
 PAIR is a design-aware psychometric evidence-auditing framework for
-pre-generated human and automated scores. The current development version
-implements the M1 context, canonical-data, validation, fingerprint, and
-design contracts plus the M2 canonical analysis-plan, common-result,
-deterministic resampling, and criterion-level acceptance infrastructure.
-The M3 stable-modules-A layer implements scale-aware agreement, differences,
-and observed repeatability/reproducibility evidence on top of the frozen
-context, design, inference, acceptance, ICC, and optional-adapter contracts.
-The M5 experimental layer adds only frozen complete-crossing G-study
-templates through an optional \code{lme4} backend. The optional local Shiny
-presentation layer delegates all analysis and disclosure control to the
-same validated R engine. D-study fitting remains intentionally outside this
-version.
+pre-generated human and automated scores. It does not call an AI scoring
+system, construct an overall AI quality score, or issue an automated
+approval decision. Stable v0.1 workflows record context, canonical data, and
+observable design before producing scale-aware agreement, differences,
+repeatability/reproducibility, robustness, relations, group, and operational
+decision-concordance evidence. Experimental \code{score_gstudy()} supports only
+the frozen complete-crossing, all-random current-design templates through an
+optional \code{lme4} backend; D-study fitting is outside v0.1.
+}
+\details{
+A result with status \code{not_estimable} has a valid analysis plan but cannot be
+calculated for the observed data; inspect its machine-readable \code{reason_code}.
+A \code{suppressed} estimate is intentionally redacted by the declared disclosure
+policy. \code{context_incomplete} is a persistent warning from the documented CLI
+fallback; the Shiny workflow requires a complete context.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/ahmetcaliskan1987/PAIR}
+  \item Report bugs at \url{https://github.com/ahmetcaliskan1987/PAIR/issues}
+}
+
 }
 \author{
 \strong{Maintainer}: Ahmet Çalışkan \email{ahmetcaliskan1987@gmail.com}

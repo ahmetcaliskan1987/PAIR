@@ -50,3 +50,7 @@ A \code{pair_stability} / \code{pair_result} object.
 \description{
 Evaluate observed repeatability or reproducibility across named conditions
 }
+\examples{
+# A synthetic repeatability workflow is documented in the package vignettes.
+vignette("getting-started", package = "PAIR")
+}

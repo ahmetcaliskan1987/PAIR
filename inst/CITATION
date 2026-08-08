@@ -1,0 +1,12 @@
+bibentry(
+  key = "PAIR",
+  bibtype = "Manual",
+  title = "PAIR: Psychometric Auditing of Human and Automated Scores",
+  author = c(
+    person(given = "Ahmet", family = "Çalışkan"),
+    person(given = "Abdullah Faruk", family = "Kılıç")
+  ),
+  year = "2026",
+  note = "R package version 0.1.0",
+  url = "https://github.com/ahmetcaliskan1987/PAIR"
+)

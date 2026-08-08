@@ -789,6 +789,8 @@ pair_new_design <- function(fields, arguments) {
 #'
 #' @return A `pair_design` object containing diagnostics and coarse module
 #'   eligibility, but no evidence estimates.
+#' @examples
+#' vignette("getting-started", package = "PAIR")
 #' @export
 audit_design <- function(
   data,

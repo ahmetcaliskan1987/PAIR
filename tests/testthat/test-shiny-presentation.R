@@ -5,6 +5,14 @@ test_that("M6 launcher is public and the app is namespaced", {
   expect_s3_class(ui, "shiny.tag.list")
 })
 
+test_that("a missing Shiny backend reports the documented typed condition", {
+  testthat::local_mocked_bindings(
+    pair_shiny_backend_available = function() FALSE,
+    .package = "PAIR"
+  )
+  expect_error(PAIR:::pair_require_shiny(), class = "pair_error_backend_not_available")
+})
+
 test_that("Shiny context module requires a complete audited context", {
   skip_if_not_installed("shiny")
   shiny::testServer(PAIR:::mod_context_server, {

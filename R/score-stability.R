@@ -296,6 +296,9 @@ pair_stability_diagnostics <- function(data, pairs, score_columns, scale) {
 #' @param inference A [pair_inference()] specification.
 #'
 #' @return A `pair_stability` / `pair_result` object.
+#' @examples
+#' # A synthetic repeatability workflow is documented in the package vignettes.
+#' vignette("getting-started", package = "PAIR")
 #' @export
 score_stability <- function(
   design,

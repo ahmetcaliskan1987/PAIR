@@ -45,3 +45,6 @@ eligibility, but no evidence estimates.
 \description{
 Validate data and freeze the observable audit design
 }
+\examples{
+vignette("getting-started", package = "PAIR")
+}

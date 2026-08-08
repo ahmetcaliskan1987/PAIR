@@ -1,0 +1,122 @@
+---
+title: "Getting started with PAIR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with PAIR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(crayon.enabled = FALSE)
+```
+
+PAIR audits already-produced scores. It does not contact an AI scoring service,
+create scores, or issue an overall quality or approval decision. This vignette
+uses only small, synthetic, non-identifying data.
+
+## 1. Declare the audit context
+
+```{r context}
+library(PAIR)
+
+scale <- pair_scale("ordinal", c("low", "mid", "high"))
+context <- audit_context(
+  purpose = "Synthetic example audit",
+  construct = "constructed-response quality",
+  population = "synthetic examinees",
+  intended_use = "method demonstration",
+  stakes = "low",
+  ai_role = "research",
+  scale = scale
+)
+context$status
+```
+
+The context records the intended interpretation before an evidence function is
+called. It is not a claim that the scores are valid for another purpose.
+
+## 2. Build canonical relational data
+
+```{r data}
+responses <- data.frame(
+  response_id = paste0("r", 1:6),
+  person_id = paste0("p", 1:6),
+  item_id = rep(c("i1", "i2"), each = 3)
+)
+ratings <- data.frame(
+  rating_id = paste0("rating", 1:12),
+  response_id = rep(responses$response_id, 2),
+  scoring_config_id = rep(c("ai", "human"), each = 6),
+  score = c("low", "mid", "mid", "high", "mid", "high",
+            "low", "low", "mid", "mid", "high", "high"),
+  rating_status = "scored"
+)
+scoring_configs <- data.frame(
+  scoring_config_id = c("ai", "human"),
+  source = c("ai", "human"),
+  rater_id = c("model", "teacher"),
+  model_id = c("model-v1", NA),
+  prompt_id = c("prompt-v1", NA),
+  score_origin = "individual_rating"
+)
+
+data <- pair_data(responses, ratings, scoring_configs)
+data
+```
+
+Character identifiers are preserved exactly. In particular, use character IDs
+when leading zeroes matter: an already-numeric `1` cannot be restored to
+`"001"` by canonicalization.
+
+## 3. Inspect the observed design
+
+```{r design}
+design <- audit_design(data, context, strict = FALSE)
+design$eligible_modules
+```
+
+Eligibility is based on the declared context and the observed relational data.
+A blocked module is not silently simplified to another analysis.
+
+## 4. Request scale-appropriate evidence
+
+```{r evidence}
+agreement <- score_agreement(
+  design,
+  target = "ai",
+  comparator = "human",
+  metrics = "exact_agreement",
+  inference = pair_inference(method = "none")
+)
+
+differences <- score_differences(
+  design,
+  target = "ai",
+  comparator = "human",
+  metrics = c("higher_proportion", "equal_proportion", "lower_proportion"),
+  diagnostics = "none",
+  inference = pair_inference(method = "none")
+)
+
+estimates(agreement)
+estimates(differences)
+```
+
+`pair_inference(method = "none")` is used here to keep this illustrative
+vignette fast and deterministic. In an audit, choose an inference plan that
+matches the declared sampling and generalization design.
+
+## Reading the result
+
+```{r status}
+agreement$status
+agreement$reason_code
+issues(agreement)
+```
+
+`not_estimable` means that a valid plan could not be calculated for the
+observed data; its `reason_code` says why. It is distinct from a contract error,
+which stops an invalid request. See `vignette("interpreting-an-audit",
+package = "PAIR")` for disclosure suppression and interpretation limits.

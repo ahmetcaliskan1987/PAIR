@@ -17,3 +17,6 @@ Exactly the rows of \code{issues(x)} whose severity is \code{"warning"}.
 \description{
 Extract warnings from a PAIR result
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

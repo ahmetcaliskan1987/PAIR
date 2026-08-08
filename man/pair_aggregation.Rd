@@ -30,3 +30,6 @@ A \code{pair_aggregation_spec} object.
 \description{
 Define an operational aggregation rule
 }
+\examples{
+pair_aggregation(unit = "response", method = "none")
+}

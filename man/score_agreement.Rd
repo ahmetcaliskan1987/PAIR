@@ -42,3 +42,6 @@ A \code{pair_agreement} / \code{pair_result} object.
 \description{
 Evaluate scale-specific agreement between two scoring sources
 }
+\examples{
+vignette("getting-started", package = "PAIR")
+}

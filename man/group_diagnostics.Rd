@@ -42,3 +42,6 @@ A \code{pair_group_diagnostics} / \code{pair_result} object.
 \description{
 Diagnose predeclared group patterns with disclosure control
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

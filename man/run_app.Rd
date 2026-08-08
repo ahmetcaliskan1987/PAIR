@@ -21,3 +21,6 @@ The presentation layer requires a complete \code{\link[=audit_context]{audit_con
 all validation, design construction, scoring, inference, acceptance, and
 privacy suppression to existing PAIR engine APIs.
 }
+\examples{
+if (interactive()) run_app()
+}

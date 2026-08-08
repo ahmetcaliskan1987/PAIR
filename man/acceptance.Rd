@@ -17,3 +17,6 @@ The stored acceptance-evaluation table.
 \description{
 Extract criterion-level acceptance evaluations
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

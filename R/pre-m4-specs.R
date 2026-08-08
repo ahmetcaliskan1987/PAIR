@@ -36,6 +36,12 @@ pair_assert_timestamp <- function(x, name) {
 #' @param metadata Inert metadata.
 #'
 #' @return A validated `pair_criterion_spec` object.
+#' @examples
+#' pair_criterion(
+#'   "criterion-1", "response", pair_scale("continuous"), "higher",
+#'   "before_target", "synthetic external source", list(id = "source-1"),
+#'   "independent", "Independent collection.", "Related construct.", "1"
+#' )
 #' @export
 pair_criterion <- function(
   criterion_id,
@@ -127,6 +133,9 @@ pair_criterion <- function(
 #' @param metadata Inert metadata.
 #'
 #' @return A validated `pair_group_spec` object.
+#' @examples
+#' pair_group("group", "Synthetic review", "A", TRUE, "Example authorization",
+#'   list(protocol_id = "synthetic-groups-v1"))
 #' @export
 pair_group <- function(
   variable,
@@ -169,6 +178,9 @@ pair_group <- function(
 #' @param provenance Inert provenance.
 #'
 #' @return A validated `pair_cut_sweep_spec` object.
+#' @examples
+#' pair_cut_sweep(c(2, 3), "Sensitivity analysis", "audit owner", "protocol",
+#'   "2026-01-01", "1")
 #' @export
 pair_cut_sweep <- function(
   values,
@@ -228,6 +240,12 @@ pair_cut_sweep <- function(
 #' @param metadata Inert evidence metadata.
 #'
 #' @return A validated `pair_criterion_evidence_spec` object.
+#' @examples
+#' pair_criterion_evidence(
+#'   "criterion-1", "synthetic source", list(id = "evidence-1"),
+#'   "independent", "Independent source.", "before_target", "Collected earlier.",
+#'   "Aligned construct.", "pass", "registered protocol", "1"
+#' )
 #' @export
 pair_criterion_evidence <- function(
   criterion_id,

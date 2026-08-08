@@ -8,6 +8,8 @@
 #' @param label Optional display label.
 #'
 #' @return A validated `pair_scale_spec` object.
+#' @examples
+#' pair_scale("binary", c("no", "yes"), positive_category = "yes")
 #' @export
 pair_scale <- function(
   type,
@@ -77,6 +79,8 @@ pair_scale <- function(
 #' @param rater_id,scoring_config_id,model_id,prompt_id,run_id Optional explicit selectors.
 #'
 #' @return A `pair_selector_spec` object.
+#' @examples
+#' pair_selector("ai", scoring_config_id = "model-v1")
 #' @export
 pair_selector <- function(
   source,
@@ -113,6 +117,8 @@ pair_selector <- function(
 #' @param missing Missing-data rule.
 #'
 #' @return A `pair_aggregation_spec` object.
+#' @examples
+#' pair_aggregation(unit = "response", method = "none")
 #' @export
 pair_aggregation <- function(
   unit = c("response", "person"),
@@ -161,6 +167,11 @@ pair_aggregation <- function(
 #'   unweighted `method = "mean"` rule with explicit minimum coverage.
 #'
 #' @return A validated `pair_icc_spec` object.
+#' @examples
+#' pair_icc(
+#'   "two_way_random", "absolute_agreement", "single", "rater_universe",
+#'   pair_aggregation(method = "none")
+#' )
 #' @export
 pair_icc <- function(model, definition, unit, target, aggregation) {
   pair_assert_choice(
@@ -273,6 +284,8 @@ pair_validate_icc_scale <- function(icc, scale) {
 #'   psychometric threshold.
 #'
 #' @return A `pair_inference` specification.
+#' @examples
+#' pair_inference(method = "none")
 #' @export
 pair_inference <- function(
   method = c("auto", "cluster_bootstrap", "parametric_bootstrap", "analytic", "none"),
@@ -347,6 +360,8 @@ pair_inference <- function(
 #' @param cut_sweep Optional predeclared [pair_cut_sweep()] specification.
 #'
 #' @return A `pair_decision_policy_spec` object.
+#' @examples
+#' pair_decision_policy(3, "lower_inclusive", "response", c("not_pass", "pass"))
 #' @export
 pair_decision_policy <- function(
   cuts,
@@ -454,6 +469,8 @@ pair_decision_policy <- function(
 #' @param display_ids Whether output may display source identifiers.
 #'
 #' @return A `pair_privacy_spec` object.
+#' @examples
+#' pair_privacy(min_cell = 10)
 #' @export
 pair_privacy <- function(min_cell, suppress_complements = TRUE, display_ids = FALSE) {
   pair_assert_integerish(min_cell, "min_cell")
@@ -481,6 +498,12 @@ pair_privacy <- function(min_cell, suppress_complements = TRUE, display_ids = FA
 #' @param criterion_evidence Criterion evidence required for `gold_standard`.
 #'
 #' @return A `pair_reference_spec` object.
+#' @examples
+#' pair_reference(
+#'   "comparator", "single_rater",
+#'   selector = pair_selector("human", scoring_config_id = "human"),
+#'   rationale = "Predeclared comparator for a synthetic example."
+#' )
 #' @export
 pair_reference <- function(
   role,
@@ -586,6 +609,8 @@ pair_reference <- function(
 #' @param sampling_unit Whether the facet defines a sampling unit.
 #'
 #' @return A `pair_facet_spec` object.
+#' @examples
+#' pair_facet("item_id", "random", "target item universe")
 #' @export
 pair_facet <- function(name, role, universe, levels = NULL, sampling_unit = FALSE) {
   pair_assert_scalar_character(name, "name")
@@ -611,6 +636,11 @@ pair_facet <- function(name, role, universe, levels = NULL, sampling_unit = FALS
 #' @param family_id Optional perturbation-family identifier.
 #'
 #' @return A `pair_robustness_expectation_spec` object.
+#' @examples
+#' pair_robustness_expectation(
+#'   "condition-1", "invariant", "not_applicable", "approved",
+#'   "Synthetic construct review."
+#' )
 #' @export
 pair_robustness_expectation <- function(
   condition_id,
@@ -676,6 +706,15 @@ pair_robustness_expectation <- function(
 #' @param registration User declaration: `"predeclared"` or `"post_hoc"`.
 #'
 #' @return A `pair_acceptance_criterion_spec` object. It is not evaluated in M1.
+#' @examples
+#' pair_acceptance_criterion(
+#'   id = "agreement-1", module = "agreement", estimand = "exact_agreement",
+#'   metric = "exact_agreement", scope = "synthetic example", operator = ">=",
+#'   threshold = 0.8, uncertainty_rule = "point_estimate", min_coverage = 0.8,
+#'   missing_policy = "report_separately", rationale = "Example only",
+#'   owner = "audit owner", version = "1", registered_at = "2026-01-01",
+#'   registration = "predeclared"
+#' )
 #' @export
 pair_acceptance_criterion <- function(
   id,

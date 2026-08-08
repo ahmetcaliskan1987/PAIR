@@ -36,3 +36,10 @@ A \code{pair_reference_spec} object.
 \description{
 Define provenance-aware reference construction
 }
+\examples{
+pair_reference(
+  "comparator", "single_rater",
+  selector = pair_selector("human", scoring_config_id = "human"),
+  rationale = "Predeclared comparator for a synthetic example."
+)
+}

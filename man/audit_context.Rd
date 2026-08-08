@@ -65,3 +65,9 @@ A complete \code{pair_context} object. The incomplete context used by
 \description{
 Declare the interpretation and governance context for an audit
 }
+\examples{
+audit_context(
+  "Synthetic audit", "synthetic construct", "synthetic population",
+  "documentation", "low", "research", pair_scale("continuous")
+)
+}
