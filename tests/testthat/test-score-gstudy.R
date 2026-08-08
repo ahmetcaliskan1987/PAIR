@@ -129,7 +129,7 @@ test_that("validated G-study inference record enables only the frozen auto path"
   record <- PAIR:::pair_validation_for_metric("relative_g")
   expect_identical(record$id, "m5-gstudy-parametric-bootstrap-v1")
   expect_true(record$enabled)
-  expect_true(file.exists(testthat::test_path("..", "..", "inst", "validation", "m5-gstudy-inference-validation.csv")))
+  expect_true(nzchar(system.file("validation", "m5-gstudy-inference-validation.csv", package = "PAIR")))
 })
 
 test_that("independent Gaussian recovery smoke covers every frozen template", {

@@ -109,7 +109,7 @@ pair_gstudy_extract_components <- function(fit, template) {
     row <- vc[vc$grp == group, , drop = FALSE]
     if (nrow(row) == 1L) values[[mapping[[group]]]] <- as.double(row$vcov[[1L]])
   }
-  residual_id <- tail(pair_gstudy_component_ids(template), 1L)
+  residual_id <- utils::tail(pair_gstudy_component_ids(template), 1L)
   residual <- vc[vc$grp == "Residual", , drop = FALSE]
   if (nrow(residual) == 1L) values[[residual_id]] <- as.double(residual$vcov[[1L]])
   values
@@ -181,7 +181,7 @@ pair_run_gstudy_parametric_bootstrap <- function(data, design, plan, template, d
   point_fit <- pair_gstudy_fit(data, template, divisors, control)
   point <- estimator(data, 0L)
   if (plan$inference$method == "none") {
-    bootstrap <- pair_run_cluster_bootstrap(data, design, modifyList(plan, list(inference = modifyList(plan$inference, list(method = "none")))), estimator)
+    bootstrap <- pair_run_cluster_bootstrap(data, design, utils::modifyList(plan, list(inference = utils::modifyList(plan$inference, list(method = "none")))), estimator)
     return(list(bootstrap = bootstrap, point_fit = point_fit))
   }
   if (!identical(plan$inference$status, "complete") || !isTRUE(point_fit$ok)) {
