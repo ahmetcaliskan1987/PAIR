@@ -188,6 +188,7 @@
   criterion_unit = c("person", "response"),
   expected_behavior = c("invariant", "change"),
   expected_direction = c("higher", "lower", "either", "not_applicable"),
+  construct_review_status = c("approved", "rejected", "not_reviewed"),
   field_status = c("observed", "missing", "not_applicable")
 )
 
@@ -356,7 +357,7 @@ pair_result_schema <- function() {
       top_level_fields = .pair_result_top_level_fields,
       table_prototypes = table_prototypes,
       result_status = c("complete", "partial", "not_estimable"),
-      estimate_status = c("complete", "estimate_only", "not_estimable"),
+      estimate_status = c("complete", "estimate_only", "not_estimable", "suppressed"),
       acceptance_status = c("met", "not_met", "indeterminate", "not_evaluated"),
       assumption_status = c(
         "met",

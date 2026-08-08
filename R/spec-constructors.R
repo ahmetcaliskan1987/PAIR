@@ -331,29 +331,116 @@ pair_inference <- function(
 #' @param boundary Which side owns a cut: `"lower_inclusive"` or
 #'   `"upper_inclusive"`.
 #' @param unit Decision unit, `"response"` or `"person"`.
-#' @param labels Optional category labels of length `length(cuts) + 1`.
+#' @param labels Decision category labels of length `length(cuts) + 1`.
+#' @param rounding_rule Operational rounding rule applied before classification.
+#' @param rounding_digits Non-negative precision for a rounding rule.
+#' @param missing Operational missing/no-score policy; never silently defaults
+#'   to complete-case deletion.
+#' @param no_score_label Label used by the `"no_score_category"` policy.
+#' @param higher_is_positive Whether increasing categories represent a more
+#'   positive operational decision.
+#' @param positive_category Explicit positive decision category. If omitted it
+#'   is deterministically the high or low endpoint according to
+#'   `higher_is_positive`.
 #' @param aggregation Optional validated aggregation rule.
+#' @param aggregation_provenance Required inert provenance when aggregation is used.
+#' @param cut_sweep Optional predeclared [pair_cut_sweep()] specification.
 #'
 #' @return A `pair_decision_policy_spec` object.
 #' @export
-pair_decision_policy <- function(cuts, boundary, unit, labels = NULL, aggregation = NULL) {
+pair_decision_policy <- function(
+  cuts,
+  boundary,
+  unit,
+  labels,
+  rounding_rule = c("none", "round", "floor", "ceiling"),
+  rounding_digits = NULL,
+  missing = c("error", "no_score_category", "manual_review", "complete_case"),
+  no_score_label = NULL,
+  higher_is_positive = TRUE,
+  positive_category = NULL,
+  aggregation = NULL,
+  aggregation_provenance = NULL,
+  cut_sweep = NULL
+) {
   if (!is.numeric(cuts) || !length(cuts) || anyNA(cuts) || any(!is.finite(cuts)) ||
       is.unsorted(cuts, strictly = TRUE)) {
     pair_contract_error("{.arg cuts} must be strictly increasing finite numbers.", "cuts")
   }
   pair_assert_choice(boundary, c("lower_inclusive", "upper_inclusive"), "boundary")
   pair_assert_choice(unit, c("response", "person"), "unit")
-  if (!is.null(labels) &&
-      (!is.character(labels) || length(labels) != length(cuts) + 1L || anyNA(labels))) {
+  if (!is.character(labels) || length(labels) != length(cuts) + 1L || anyNA(labels) ||
+      any(!nzchar(labels)) || anyDuplicated(labels)) {
     pair_contract_error("{.arg labels} must have one more entry than {.arg cuts}.", "labels")
+  }
+  rounding_rule <- pair_match_arg(rounding_rule, c("none", "round", "floor", "ceiling"), "rounding_rule")
+  missing <- pair_match_arg(
+    missing,
+    c("error", "no_score_category", "manual_review", "complete_case"),
+    "missing"
+  )
+  pair_assert_flag(higher_is_positive, "higher_is_positive")
+  if (rounding_rule == "none" && !is.null(rounding_digits)) {
+    pair_contract_error("`rounding_digits` must be `NULL` when rounding is disabled.", "rounding_digits")
+  }
+  if (rounding_rule != "none") {
+    pair_assert_integerish(rounding_digits, "rounding_digits", lower = 0L)
+  }
+  pair_assert_scalar_character(no_score_label, "no_score_label", allow_null = TRUE)
+  if (missing == "no_score_category" && is.null(no_score_label)) {
+    pair_contract_error("The no-score category policy requires {.arg no_score_label}.", "no_score_label")
+  }
+  if (missing != "no_score_category" && !is.null(no_score_label)) {
+    pair_contract_error("{.arg no_score_label} is only valid for the no-score category policy.", "no_score_label")
+  }
+  if (is.null(positive_category)) {
+    positive_category <- if (higher_is_positive) labels[[length(labels)]] else labels[[1L]]
+  }
+  pair_assert_scalar_character(positive_category, "positive_category")
+  if (!positive_category %in% labels) {
+    pair_contract_error("{.arg positive_category} must occur in {.arg labels}.", "positive_category")
   }
   if (!is.null(aggregation) && !inherits(aggregation, "pair_aggregation_spec")) {
     pair_contract_error("{.arg aggregation} must be a validated aggregation specification.", "aggregation")
   }
+  if (!is.null(aggregation) && is.null(aggregation_provenance)) {
+    pair_contract_error("Operational aggregation requires {.arg aggregation_provenance}.", "aggregation_provenance")
+  }
+  if (is.null(aggregation) && !is.null(aggregation_provenance)) {
+    pair_contract_error("Aggregation provenance cannot be supplied without aggregation.", "aggregation_provenance")
+  }
+  if (!is.null(aggregation_provenance)) {
+    pair_validate_metadata(aggregation_provenance, "aggregation_provenance")
+  }
+  if (!is.null(cut_sweep) && !inherits(cut_sweep, "pair_cut_sweep_spec")) {
+    pair_contract_error("{.arg cut_sweep} must be created by {.fn pair_cut_sweep}.", "cut_sweep")
+  }
+  if (!is.null(cut_sweep) && cut_sweep$registration != "predeclared") {
+    pair_abort(
+      "cut_sweep_not_registered",
+      "Decision-policy cut sweeps must be registered as predeclared.",
+      field = "cut_sweep"
+    )
+  }
   pair_new_spec(
     list(
       cuts = as.double(cuts), boundary = boundary, unit = unit,
-      labels = labels, aggregation = aggregation
+      boundary_definition = if (boundary == "lower_inclusive") {
+        "score_equal_to_cut_is_assigned_to_lower_category"
+      } else {
+        "score_equal_to_cut_is_assigned_to_upper_category"
+      },
+      labels = labels,
+      rounding_rule = rounding_rule,
+      rounding_digits = if (is.null(rounding_digits)) NULL else as.integer(rounding_digits),
+      rounding_stage = "before_classification",
+      missing = missing,
+      no_score_label = no_score_label,
+      higher_is_positive = higher_is_positive,
+      positive_category = positive_category,
+      aggregation = aggregation,
+      aggregation_provenance = aggregation_provenance,
+      cut_sweep = cut_sweep
     ),
     "pair_decision_policy_spec"
   )
@@ -463,18 +550,22 @@ pair_reference <- function(
     }
   }
   if (role == "gold_standard" &&
-      (is.null(criterion_evidence) || !is.list(criterion_evidence) || !length(criterion_evidence))) {
+      !inherits(criterion_evidence, "pair_criterion_evidence_spec")) {
     pair_abort(
       "gold_standard_evidence_required",
-      "A gold-standard role requires explicit criterion evidence.",
+      "A gold-standard role requires a validated pair_criterion_evidence specification.",
       field = "criterion_evidence"
     )
   }
   if (!is.null(construction_provenance)) {
     pair_validate_metadata(construction_provenance, "construction_provenance")
   }
-  if (!is.null(criterion_evidence)) {
-    pair_validate_metadata(criterion_evidence, "criterion_evidence")
+  if (!is.null(criterion_evidence) &&
+      !inherits(criterion_evidence, "pair_criterion_evidence_spec")) {
+    pair_contract_error(
+      "{.arg criterion_evidence} must be created by {.fn pair_criterion_evidence}.",
+      "criterion_evidence"
+    )
   }
   pair_new_spec(
     list(
@@ -532,12 +623,26 @@ pair_robustness_expectation <- function(
   if (!is.character(condition_id) || !length(condition_id) || anyNA(condition_id) || any(!nzchar(condition_id))) {
     pair_contract_error("{.arg condition_id} must contain explicit identifiers.", "condition_id")
   }
-  pair_assert_choice(expected_behavior, c("invariant", "change"), "expected_behavior")
+  pair_assert_choice(expected_behavior, c("invariant", "change", "increase", "decrease"), "expected_behavior")
+  if (expected_behavior == "increase") {
+    expected_behavior <- "change"
+    expected_direction <- "higher"
+  } else if (expected_behavior == "decrease") {
+    expected_behavior <- "change"
+    expected_direction <- "lower"
+  }
   pair_assert_choice(expected_direction, c("higher", "lower", "either", "not_applicable"), "expected_direction")
   if (expected_behavior == "invariant" && expected_direction != "not_applicable") {
     pair_contract_error("Invariant expectations require `expected_direction = \"not_applicable\"`.", "expected_direction")
   }
-  pair_assert_scalar_character(construct_review_status, "construct_review_status")
+  if (expected_behavior == "change" && expected_direction == "not_applicable") {
+    pair_contract_error("Change expectations require `higher`, `lower`, or `either` direction.", "expected_direction")
+  }
+  pair_assert_choice(
+    construct_review_status,
+    c("approved", "rejected", "not_reviewed"),
+    "construct_review_status"
+  )
   pair_assert_scalar_character(rationale, "rationale")
   pair_assert_scalar_character(family_id, "family_id", allow_null = TRUE)
   pair_new_spec(

@@ -4,7 +4,21 @@
 \alias{pair_decision_policy}
 \title{Define a decision rule}
 \usage{
-pair_decision_policy(cuts, boundary, unit, labels = NULL, aggregation = NULL)
+pair_decision_policy(
+  cuts,
+  boundary,
+  unit,
+  labels,
+  rounding_rule = c("none", "round", "floor", "ceiling"),
+  rounding_digits = NULL,
+  missing = c("error", "no_score_category", "manual_review", "complete_case"),
+  no_score_label = NULL,
+  higher_is_positive = TRUE,
+  positive_category = NULL,
+  aggregation = NULL,
+  aggregation_provenance = NULL,
+  cut_sweep = NULL
+)
 }
 \arguments{
 \item{cuts}{Ordered finite cut scores.}
@@ -14,9 +28,29 @@ pair_decision_policy(cuts, boundary, unit, labels = NULL, aggregation = NULL)
 
 \item{unit}{Decision unit, \code{"response"} or \code{"person"}.}
 
-\item{labels}{Optional category labels of length \code{length(cuts) + 1}.}
+\item{labels}{Decision category labels of length \code{length(cuts) + 1}.}
+
+\item{rounding_rule}{Operational rounding rule applied before classification.}
+
+\item{rounding_digits}{Non-negative precision for a rounding rule.}
+
+\item{missing}{Operational missing/no-score policy; never silently defaults
+to complete-case deletion.}
+
+\item{no_score_label}{Label used by the \code{"no_score_category"} policy.}
+
+\item{higher_is_positive}{Whether increasing categories represent a more
+positive operational decision.}
+
+\item{positive_category}{Explicit positive decision category. If omitted it
+is deterministically the high or low endpoint according to
+\code{higher_is_positive}.}
 
 \item{aggregation}{Optional validated aggregation rule.}
+
+\item{aggregation_provenance}{Required inert provenance when aggregation is used.}
+
+\item{cut_sweep}{Optional predeclared \code{\link[=pair_cut_sweep]{pair_cut_sweep()}} specification.}
 }
 \value{
 A \code{pair_decision_policy_spec} object.

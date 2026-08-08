@@ -42,24 +42,31 @@ pair_normalize_groups <- function(groups) {
   if (is.null(groups)) {
     return(NULL)
   }
-  if (is.character(groups)) {
-    if (!length(groups) || anyNA(groups) || any(!nzchar(groups))) {
-      pair_contract_error("{.arg groups} must contain explicit variables.", "groups")
-    }
-    return(list(variables = unique(groups), privacy = NULL))
+  if (inherits(groups, "pair_group_spec")) {
+    return(list(specs = list(groups), privacy = NULL))
   }
-  if (!is.list(groups) || is.null(groups$variables) ||
-      !is.character(groups$variables) || !length(groups$variables) ||
-      anyNA(groups$variables) || any(!nzchar(groups$variables))) {
+  if (is.list(groups) && length(groups) &&
+      all(vapply(groups, inherits, logical(1), what = "pair_group_spec"))) {
+    return(list(specs = groups, privacy = NULL))
+  }
+  if (!is.list(groups) || is.null(groups$specs)) {
     pair_contract_error(
-      "{.arg groups} must be a character vector or a list with `variables` and optional `privacy`.",
+      "{.arg groups} must contain validated `pair_group_spec` objects and optional `privacy`.",
       "groups"
     )
+  }
+  specs <- pair_normalize_spec_collection(groups$specs, "pair_group_spec", "groups$specs")
+  if (!length(specs)) {
+    pair_contract_error("At least one validated group specification is required.", "groups")
+  }
+  ids <- vapply(specs, `[[`, character(1), "group_id")
+  if (anyDuplicated(ids)) {
+    pair_contract_error("Group specification identifiers must be unique.", "groups")
   }
   if (!is.null(groups$privacy) && !inherits(groups$privacy, "pair_privacy_spec")) {
     pair_contract_error("Group privacy must be defined by {.fn pair_privacy}.", "groups")
   }
-  list(variables = unique(groups$variables), privacy = groups$privacy)
+  list(specs = specs, privacy = groups$privacy)
 }
 
 pair_normalize_spec_collection <- function(x, class, name) {
@@ -90,6 +97,20 @@ pair_context_unresolved <- function(groups, external_criteria, facets, robustnes
       )
     )
   }
+  if (!is.null(groups) && any(!vapply(groups$specs, `[[`, logical(1), "use_authorized"))) {
+    unauthorized <- vapply(
+      groups$specs[!vapply(groups$specs, `[[`, logical(1), "use_authorized")],
+      `[[`, character(1), "group_id"
+    )
+    out <- vctrs::vec_rbind(
+      out,
+      tibble::tibble(
+        decision = paste0("group_authorization:", unauthorized), module = "groups", blocking = TRUE,
+        reason_code = "analysis_contract_violation",
+        detail = "PAIR records authorization attestations but cannot grant authorization; unauthorized group use is blocked."
+      )
+    )
+  }
   if (length(facets) && any(!vapply(facets, function(x) nzchar(x$universe), logical(1)))) {
     out <- vctrs::vec_rbind(
       out,
@@ -110,9 +131,30 @@ pair_context_unresolved <- function(groups, external_criteria, facets, robustnes
       )
     )
   }
+  if (length(external_criteria)) {
+    leakage <- vapply(
+      external_criteria,
+      function(x) x$target_relation == "algebraic_derivative",
+      logical(1)
+    )
+    if (any(leakage)) {
+      out <- vctrs::vec_rbind(
+        out,
+        tibble::tibble(
+          decision = paste0(
+            "criterion_target_leakage:",
+            vapply(external_criteria[leakage], `[[`, character(1), "criterion_id")
+          ),
+          module = "relations", blocking = TRUE,
+          reason_code = "criterion_target_leakage",
+          detail = "An algebraic derivative of the audited target cannot serve as external relational evidence."
+        )
+      )
+    }
+  }
   if (length(robustness) && any(vapply(
     robustness,
-    function(x) !nzchar(x$construct_review_status),
+    function(x) x$construct_review_status != "approved",
     logical(1)
   ))) {
     out <- vctrs::vec_rbind(
@@ -120,7 +162,7 @@ pair_context_unresolved <- function(groups, external_criteria, facets, robustnes
       tibble::tibble(
         decision = "construct_review", module = "robustness", blocking = TRUE,
         reason_code = "analysis_contract_violation",
-        detail = "Robustness expectations require construct review."
+        detail = "Only a pre-existing approved construct review makes a robustness expectation eligible."
       )
     )
   }
@@ -132,22 +174,84 @@ pair_allowed_terminology <- function(reference) {
     "agreement", "difference", "discordance", "source_positive",
     "source_negative", "expected_change_detection_rate", "direction_compliance"
   )
+  gold_terms <- c(
+    "sensitivity", "specificity", "accuracy", "ppv", "npv",
+    "false_positive", "false_negative", "false_positive_rate",
+    "false_negative_rate", "criterion_sensitivity", "criterion_specificity",
+    "criterion_accuracy", "criterion_ppv", "criterion_npv",
+    "criterion_false_positive_rate", "criterion_false_negative_rate"
+  )
   role <- if (is.null(reference)) "none" else reference$role
   allowed <- switch(
     role,
     none = neutral,
     comparator = neutral,
     operational_reference = c(neutral, "reference_positive", "reference_negative"),
-    gold_standard = c(
-      neutral, "reference_positive", "reference_negative", "sensitivity",
-      "specificity", "false_positive", "false_negative"
-    )
+    gold_standard = c(neutral, "reference_positive", "reference_negative")
   )
   list(
     reference_role = role,
     allowed = unique(allowed),
-    prohibited_without_evidence = c("bias", "fairness", "validity")
+    conditionally_allowed = if (identical(role, "gold_standard")) gold_terms else character(),
+    prohibited_without_evidence = c(
+      "bias", "fairness", "validity", "sensitivity", "specificity",
+      "accuracy", "ppv", "npv", "false_positive", "false_negative",
+      "false_positive_rate", "false_negative_rate"
+    ),
+    classification_design_required = identical(role, "gold_standard"),
+    evidence_validation_scope = if (identical(role, "gold_standard")) {
+      "structural_completeness_only"
+    } else {
+      "not_applicable"
+    }
   )
+}
+
+pair_gold_terminology_available <- function(context, classification_design = FALSE) {
+  if (!inherits(context, "pair_context")) return(FALSE)
+  evidence <- if (is.null(context$reference)) NULL else context$reference$criterion_evidence
+  identical(context$reference$role, "gold_standard") &&
+    inherits(evidence, "pair_criterion_evidence_spec") &&
+    nzchar(evidence$positive_class) &&
+    isTRUE(classification_design)
+}
+
+pair_analysis_terminology <- function(context, classification_design = FALSE) {
+  if (!inherits(context, "pair_context")) {
+    pair_contract_error("Analysis terminology requires a validated context.", "context")
+  }
+  terms <- context$allowed_terminology$allowed
+  if (pair_gold_terminology_available(context, classification_design)) {
+    terms <- unique(c(terms, context$allowed_terminology$conditionally_allowed))
+  }
+  terms
+}
+
+pair_validate_criterion_selection <- function(criteria, criterion_ids = NULL) {
+  if (!is.list(criteria) ||
+      !all(vapply(criteria, inherits, logical(1), what = "pair_criterion_spec"))) {
+    pair_contract_error("Criterion selection requires validated specifications.", "criteria")
+  }
+  if (!is.null(criterion_ids)) {
+    selected <- vapply(criteria, `[[`, character(1), "criterion_id") %in% criterion_ids
+    criteria <- criteria[selected]
+  }
+  if (!length(criteria)) {
+    pair_contract_error("Criterion selection cannot be empty.", "criteria")
+  }
+  units <- unique(vapply(criteria, `[[`, character(1), "unit"))
+  aggregation_ids <- unique(vapply(criteria, function(x) {
+    if (is.null(x$aggregation)) "none" else pair_fingerprint_object("PAIR-criterion-aggregation", x$aggregation)
+  }, character(1)))
+  if (length(units) != 1L || length(aggregation_ids) != 1L) {
+    pair_abort(
+      "criterion_unit_mismatch",
+      "Criteria selected in one relations call must share one unit and target aggregation contract.",
+      criterion_ids = vapply(criteria, `[[`, character(1), "criterion_id"),
+      units = units
+    )
+  }
+  invisible(criteria)
 }
 
 pair_new_context <- function(fields, status = c("complete", "incomplete")) {
@@ -174,8 +278,9 @@ pair_new_context <- function(fields, status = c("complete", "incomplete")) {
 #' @param reference Optional [pair_reference()] specification.
 #' @param aggregation Optional [pair_aggregation()] policy.
 #' @param decision_policy Optional [pair_decision_policy()] policy.
-#' @param groups Optional group variables and [pair_privacy()] policy.
-#' @param external_criteria Optional inert external-criterion declaration.
+#' @param groups Optional validated [pair_group()] specifications and
+#'   [pair_privacy()] policy.
+#' @param external_criteria Optional validated [pair_criterion()] specifications.
 #' @param facets Optional [pair_facet()] specifications.
 #' @param robustness Optional [pair_robustness_expectation()] specifications.
 #' @param acceptance_criteria Registered [pair_acceptance_criterion()] objects.
@@ -232,21 +337,36 @@ audit_context <- function(
   }
   plan_status <- pair_match_arg(plan_status, c("exploratory", "confirmatory"), "plan_status")
   groups <- pair_normalize_groups(groups)
+  if (!is.null(external_criteria)) {
+    external_criteria <- pair_normalize_spec_collection(
+      external_criteria,
+      "pair_criterion_spec",
+      "external_criteria"
+    )
+  }
   facets <- pair_normalize_spec_collection(facets, "pair_facet_spec", "facets")
   robustness <- pair_normalize_spec_collection(
     robustness,
     "pair_robustness_expectation_spec",
     "robustness"
   )
+  if (!is.null(external_criteria)) {
+    criterion_ids <- vapply(external_criteria, `[[`, character(1), "criterion_id")
+    if (anyDuplicated(criterion_ids)) {
+      pair_contract_error("External criterion identifiers must be unique.", "external_criteria")
+    }
+  }
+  robustness_ids <- unique(unlist(lapply(robustness, `[[`, "condition_id"), use.names = FALSE))
+  n_robustness_ids <- sum(lengths(lapply(robustness, `[[`, "condition_id")))
+  if (length(robustness_ids) != n_robustness_ids) {
+    pair_contract_error("Robustness condition identifiers must be unique across specifications.", "robustness")
+  }
   acceptance_criteria <- pair_normalize_spec_collection(
     acceptance_criteria,
     "pair_acceptance_criterion_spec",
     "acceptance_criteria"
   )
   pair_validate_metadata(metadata)
-  if (!is.null(external_criteria) && !pair_is_inert_value(external_criteria)) {
-    pair_contract_error("{.arg external_criteria} must be an inert declaration.", "external_criteria")
-  }
   provenance_requirements <- pair_normalize_provenance_requirements(provenance_requirements)
   unresolved <- pair_context_unresolved(groups, external_criteria, facets, robustness)
   issues <- pair_issue_table()

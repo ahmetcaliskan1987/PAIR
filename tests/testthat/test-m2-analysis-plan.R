@@ -9,7 +9,7 @@ test_that("analysis plans are canonical, versioned, and deterministic", {
   expect_identical(first$design_id, design$design_id)
   expect_identical(first$data_fingerprint, design$data_fingerprint)
   expect_identical(first$schema_version, 2L)
-  expect_identical(first$contract_version, 2L)
+  expect_identical(first$contract_version, 3L)
   expect_true(all(c(
     "question", "module", "target", "comparator", "scope", "unit",
     "reference_policy", "estimands", "metric_selection", "aggregation", "inference",

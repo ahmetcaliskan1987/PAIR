@@ -189,7 +189,7 @@ Tam bir `pair_context` için zorunlu top-level alanlar:
 | `unresolved` | sonraki modülleri bloklayan veya sınırlayan kararlar |
 | `metadata` | isimli, JSON-benzeri ek alanlar; executable object içermez |
 
-`pair_context` veri veya istatistik tutmaz. Gold-standard statüsü bir string değiştirilerek açılamaz; `pair_reference_spec` içinde `role`, `construction`, `independence_evidence` ve `rationale` birlikte doğrulanır.
+`pair_context` veri veya istatistik tutmaz. Gold-standard statüsü bir string değiştirilerek açılamaz; `pair_reference_spec` içinde `role`, `construction`, validated `criterion_evidence` ve `rationale` birlikte doğrulanır. Evidence yalnız structural completeness'i gösterir; bilimsel gold-standard kalitesini PAIR sertifikalandırmaz.
 
 ### 3.4 `pair_design`
 
@@ -234,7 +234,7 @@ Her subclass aynı adlandırılmış alanları taşır:
 | `provenance` | PAIR/R/backend sürümleri, metric-specific method registry, seed, RNG, zaman ve config özeti |
 | `artifacts` | isteğe bağlı bootstrap draw veya plot-data; varsayılan küçük |
 
-`estimates` minimum olarak `estimand_id`, `metric`, `estimate`, `std_error`, `conf_low`, `conf_high`, `conf_level`, `n_units`, `n_pairs`, `n_clusters`, `cluster_definition`, `aggregation_level`, `reference_policy`, `method_id`, `scale`, `unit`, `stratum`, `status` ve `reason_code` sütunlarını taşır. Uygulanmayan değer `NA` olabilir; fakat `status` ve `reason_code` olmadan boş/`NA` satır dönmez. `method_id`, `provenance$methods` içindeki metric definition, weights, model/ICC form, missing-data rule, CI method ve backend parameter mapping kaydına foreign key'dir.
+`estimates` minimum olarak `estimand_id`, `metric`, `estimate`, `std_error`, `conf_low`, `conf_high`, `conf_level`, `n_units`, `n_pairs`, `n_clusters`, `cluster_definition`, `aggregation_level`, `reference_policy`, `method_id`, `scale`, `unit`, `stratum`, `status` ve `reason_code` sütunlarını taşır. Satır status'u `complete`, `estimate_only`, `not_estimable` veya privacy policy uygulandığında `suppressed` olabilir. Uygulanmayan değer `NA` olabilir; fakat `status` ve `reason_code` olmadan boş/`NA` satır dönmez. `method_id`, `provenance$methods` içindeki metric definition, weights, model/ICC form, missing-data rule, CI method ve backend parameter mapping kaydına foreign key'dir.
 
 #### Metodolojik alanların kayıpsız software mapping'i
 
@@ -260,7 +260,7 @@ Her subclass aynı adlandırılmış alanları taşır:
 - `partial`: en az bir geçerli estimand üretildi; fakat istenen başka bir estimand veya onun zorunlu CI/diagnostic bileşeni `not_estimable` oldu. Point estimate var, CI üretilemiyorsa ilgili satır `status = "estimate_only"`, result `partial` olur. Yalnız optional presentation öğesinin bulunmaması `partial` yapmaz.
 - `not_estimable`: specification ve methodology contract geçerlidir, fakat hiçbir birincil point estimand veri/design degeneracy nedeniyle hesaplanamaz. Fonksiyon normal bir `pair_result` subclass'ı döndürür; boş tablo yerine estimand satırı ve stable `reason_code` verir.
 
-Başlangıç estimability reason registry'si `no_matched_pairs`, `insufficient_units`, `insufficient_clusters`, `single_observed_category`, `zero_variance`, `empty_stratum`, `bootstrap_failure_limit`, `singular_model`, `nonidentifiable_variance_component` ve `multiway_inference_not_supported_v0_1` kodlarını içerir. Bu durumlar `strict` ile error'a yükseltilmez. Bilinmeyen selector, yasak metric/scale birleşimi veya çelişkili argüman ise estimability değil contract violation'dır ve typed error verir.
+Başlangıç estimability reason registry'si `no_matched_pairs`, `insufficient_units`, `insufficient_clusters`, `single_observed_category`, `zero_variance`, `empty_stratum`, `zero_denominator`, `bootstrap_failure_limit`, `singular_model`, `nonidentifiable_variance_component` ve `multiway_inference_not_supported_v0_1` kodlarını içerir. `privacy_suppression` estimability reason değil, yalnız `suppressed` satır status'una ait disclosure reason'dır. Bu durumlar `strict` ile error'a yükseltilmez. Bilinmeyen selector, yasak metric/scale birleşimi veya çelişkili argüman ise estimability değil contract violation'dır ve typed error verir.
 
 Raw öğrenci yanıt metni hiçbir sonuç nesnesine kopyalanmaz. Sonuçlar canonical puan tablosunu da tekrar taşımaz; `design_id`, özet ve gerekli row-key'lerle kaynağa bağlanır.
 
@@ -342,8 +342,16 @@ pair_decision_policy(
   cuts,
   boundary,
   unit,
-  labels = NULL,
-  aggregation = NULL
+  labels,
+  rounding_rule = c("none", "round", "floor", "ceiling"),
+  rounding_digits = NULL,
+  missing = c("error", "no_score_category", "manual_review", "complete_case"),
+  no_score_label = NULL,
+  higher_is_positive = TRUE,
+  positive_category = NULL,
+  aggregation = NULL,
+  aggregation_provenance = NULL,
+  cut_sweep = NULL
 )
 
 pair_privacy(
@@ -351,9 +359,41 @@ pair_privacy(
   suppress_complements = TRUE,
   display_ids = FALSE
 )
+
+pair_criterion(
+  criterion_id, unit, scale,
+  expected_direction = c("unspecified", "higher", "lower"),
+  timing, source, provenance,
+  independence_status,
+  independence_rationale, construct_rationale, version,
+  aggregation = NULL,
+  target_relation = c("independent_source", "partially_derived", "algebraic_derivative", "unknown"),
+  metadata = list()
+)
+
+pair_group(
+  variable, purpose, reference_level, use_authorized,
+  authorization_basis, authorization_provenance,
+  metadata = list()
+)
+
+pair_cut_sweep(
+  values, rationale, owner, source, registered_at, version,
+  registration = c("predeclared", "post_hoc"),
+  provenance = list()
+)
+
+pair_criterion_evidence(
+  criterion_id, source_identity, evidence_provenance,
+  independence_status, independence_rationale,
+  timing_relation, timing_rationale,
+  construct_alignment_rationale,
+  positive_class, positive_class_source, version,
+  metadata = list()
+)
 ```
 
-`pair_scale(type = ...)` için izinli değerler `binary`, `ordinal`, `continuous`dır; ordinal scale'de sıralı `categories`, binary scale'de ayrıca `positive_category` zorunludur. `equal_spacing` yalnız ordinal scale'de anlam taşır. `pair_decision_policy()` içindeki `boundary` ve `unit` explicit verilmelidir; PAIR cut'ın hangi tarafının kategoriye girdiğini veya kararın response/person düzeyini tahmin etmez. Aggregation yapılıyorsa `min_coverage` context'teki operational policy'den veya kullanıcıdan gelmelidir; package evrensel coverage eşiği uydurmaz.
+`pair_scale(type = ...)` için izinli değerler `binary`, `ordinal`, `continuous`dır; ordinal scale'de sıralı `categories`, binary scale'de ayrıca `positive_category` zorunludur. `equal_spacing` yalnız ordinal scale'de anlam taşır. `pair_decision_policy()` içindeki `boundary`, `unit`, labels ve missing/no-score policy explicit contract'tır; rounding classification'dan önce uygulanır. PAIR cut'ın tarafını, karar düzeyini veya no-score davranışını tahmin etmez. Aggregation varsa `aggregation_provenance` ve operational `min_coverage` gerekir; package evrensel coverage eşiği uydurmaz.
 
 `pair_reference()` rolleri `comparator`, `operational_reference` veya yalnız yeterli evidence ile `gold_standard`; construction değerleri `single_rater`, `computed_mean`, `computed_majority`, `external_consensus`, `external_adjudication` veya `other_precomputed`dır.
 
@@ -403,7 +443,7 @@ Metric identifier'ları tekrarlarından arındırılır ve registry'nin canonica
 | Differences / binary veya ordinal non-equal | higher/equal/lower, transition probabilities, conditional transition, spread/compression ve extreme-category movement tabloları | comparator categories ve matched pairs |
 | Differences / ordinal equal veya continuous | mean/median signed difference, MAE, RMSE, conditional mean difference, calibration intercept/slope, spread/compression ve BA trend | numeric-distance contract |
 | Stability / scale-uygun | ilgili agreement bundle + `response_switch_rate`, scale-appropriate `transition_information`, `facet_pair_coverage`; numeric-distance scale'de ayrı `within_response_range`, `within_response_sd`, `within_response_mad` | explicit `mode`, varied/held facets ve repeats; RC auto değildir |
-| Robustness / binary veya ordinal non-equal | invariance için exact/adjacent/transition; change expectation için `expected_change_detection_rate` ve `direction_compliance` | reviewed original–perturbed family + expectation |
+| Robustness / binary veya ordinal non-equal | invariance için exact/transition; change expectation için `expected_change_detection_rate` ve yalnız higher/lower direction için `direction_compliance` | context-linked original–perturbed family + `construct_review_status="approved"` expectation |
 | Robustness / ordinal equal veya continuous | önceki expectation oranları + signed/absolute Δ dağılımı | numeric-distance contract |
 | Relations | aşağıdaki method table'ındaki tek association estimand; comparator varsa dependent contrast | criterion ve aynı aggregation level |
 | Groups | eligible agreement + differences; decision policy varsa decision; non-scored status varsa failure tabloları | predeclared group + disclosure policy |
@@ -420,7 +460,7 @@ Agreement `auto` bundle'ına Gwet AC1/AC2, ICC, Pearson/Spearman veya optional a
 | iki binary değişken | Pearson, binary coding/positive categories method details'te açık |
 | iki continuous/equal-spacing değişken | Pearson |
 
-`group_diagnostics(evidence = "auto")` yalnız yukarıdaki prerequisites'i karşılayan evidence tablolarını plana alır; inapplicable decision/failure bileşenlerini hata veya eksik estimand saymaz. Buna karşılık planlanmış bir bileşenin geçerli selectors'a rağmen veride hesaplanamaması `partial/not_estimable` sözleşmesine girer. `decision_concordance()` classification metric'lerini yalnız `reference_policy$role = "gold_standard"` ve gereken criterion evidence eksiksizse ekleyebilir; aksi halde tarafsız source-positive/negative dili kullanır.
+`group_diagnostics(evidence = "auto")` yalnız prerequisites'i karşılayan tek evidence family'yi versioned preference tablosuyla seçer: agreement → differences → failures → decisions. Inapplicable family hata veya eksik estimand sayılmaz. Buna karşılık planlanmış bir bileşenin geçerli selectors'a rağmen veride hesaplanamaması `partial/not_estimable` sözleşmesine girer. `decision_concordance()` classification metric'lerini yalnız `reference_policy$role = "gold_standard"`, validated criterion evidence, positive class ve uygun classification design birlikte varsa ekleyebilir; aksi halde tarafsız directional discordance dili kullanır.
 
 Optional adapter kurulumu `auto` metric setini değiştirmez. Aynı design ve context, farklı library kurulumlarında aynı analysis plan'ı üretir; yalnız açıkça istenmiş optional metric eksik backend nedeniyle typed dependency error verebilir.
 
@@ -571,7 +611,7 @@ score_robustness(
 )
 ```
 
-`expectation = "context"`, canonical `conditions` tablosundaki construct review ve expected behavior alanlarına işaret eder; çağrı sırasında sonuç görüldükten sonra yeni expectation yazılamaz. Değişim beklenen koşullarda metrikler `expected_change_detection_rate` ve `direction_compliance` adlarını kullanır. `sensitivity` yalnız uygun gold-standard classification sözleşmesinde kullanılabilir ve robustness çıktısının adı olamaz.
+`expectation = "context"` için authoritative kaynak `context$robustness`dır; canonical `conditions` alanları denormalized analysis manifest'tir ve varsa bire bir eşleşir. Uyuşmazlık `robustness_expectation_conflict` ile bloklanır. Değişim beklenen koşullarda metrikler `expected_change_detection_rate` ve yalnız higher/lower expectation için `direction_compliance` adlarını kullanır; `either` yapay başarı üretmez. `sensitivity` yalnız uygun gold-standard classification sözleşmesinde kullanılabilir ve robustness çıktısının adı olamaz.
 
 ### 5.8 `score_relations()` → `pair_relations`
 
@@ -589,7 +629,7 @@ score_relations(
 )
 ```
 
-`criteria` canonical `criterion_id` değerleridir. Criterion person düzeyindeyse response puanlarının nasıl aggregat edildiği explicit olmalıdır. `contrast = TRUE`, human/AI gibi bağımlı ilişkilerin farkını aynı bootstrap örneğinde hesaplar; iki bağımsız CI'yı gözle karşılaştırmaz.
+`criteria` canonical `criterion_id` değerleridir ve context'teki validated `pair_criterion_spec` koleksiyonuna bağlanır. Bir çağrıdaki bütün criterion'lar aynı unit ve target aggregation contract'ını paylaşır; mixed unit `criterion_unit_mismatch` error'ıdır. Criterion person düzeyindeyse response puanlarının nasıl aggregat edildiği spec'te explicit olmalıdır. `auto` criterion scale'dan binary→point-biserial, ordinal→Spearman, continuous→Pearson çözülür. Polychoric/polyserial v0.1 method değildir, future/v0.2 adapter candidate'dır. `contrast = TRUE`, bağımlı ilişkilerin farkını aynı bootstrap örneğinde hesaplar; association validity/gold verdict'i değildir.
 
 ### 5.9 `group_diagnostics()` → `pair_group_diagnostics`
 
@@ -608,7 +648,7 @@ group_diagnostics(
 )
 ```
 
-`groups` context'te önceden ilan edilmiş person-level sütun adlarıdır. `evidence = "auto"`, design'a uygun agreement/difference/decision/failure tablolarını ayrı üretir. `privacy = NULL`, context'teki zorunlu disclosure policy'yi kullanır; context'te politika da yoksa `privacy_policy_required` contract error'ı verir, sabit `min_cell` uydurmaz. Bu işlev formal DIF veya fairness verdict'i değildir. Bastırılan küçük hücreler estimate tablosundan da güvenli şekilde kaldırılır; yalnız grafikte gizlenmez.
+`groups` context'te validated `pair_group_spec` ile önceden ilan edilmiş person-level sütun adlarıdır; reference level ve user authorization attestation gözlenen design'a karşı doğrulanır. `evidence` yalnız `auto`, `agreement`, `differences`, `failures`, `decisions` kabul eder. `auto`, versioned preference/eligibility tablosuyla tek evidence family'ye çözülür; category-step evidence argümanına gizlenmez ve v0.1 group API'sinden defer edilmiştir. `privacy = NULL`, context'teki zorunlu disclosure policy'yi kullanır; politika yoksa `privacy_policy_required` error'ı verir, sabit `min_cell` uydurmaz. Bu işlev formal DIF veya fairness verdict'i değildir. Suppression tek centralized ledger ile bütün public result/artifact yüzeyine uygulanır.
 
 ### 5.10 `decision_concordance()` → `pair_decision_concordance`
 
@@ -624,7 +664,7 @@ decision_concordance(
 )
 ```
 
-`policy = NULL`, context'teki tek operational policy'yi kullanır; policy yoksa analiz bloklanır. `cut_sweep` yalnız predeclared/plausible numeric aralıkta descriptive eşik-senaryosu taraması yapar ve optimal cut seçmez. `false`, `sensitivity`, `specificity` gibi adlar fonksiyon argümanıyla açılamaz; allowed terminology context/reference evidence'dan gelir.
+`policy = NULL`, context'teki tek operational policy'yi kullanır; policy yoksa analiz bloklanır. `cut_sweep` yalnız policy'deki predeclared `pair_cut_sweep_spec$values` subset'i olabilir; kayıt yoksa `cut_sweep_not_registered` typed error'ı verir. PAIR cut optimize/seçmez; bütün sweep sonuçları sensitivity analysis'tir. `false`, `sensitivity`, `specificity`, `accuracy`, `PPV` veya `NPV` adları fonksiyon argümanıyla açılamaz; validated criterion evidence + positive class + classification-design gate gerekir.
 
 ### 5.11 `score_gstudy()` → `pair_gstudy` (experimental)
 
@@ -1031,6 +1071,10 @@ Condition metadata minimum `code`, `module`, `stage`, `field`, `n_affected`, sı
 | `post_hoc_criterion` | warning | formal acceptance üretilmez |
 | `gstudy_singular` | warning/status | üretilebilen bileşene göre `partial` veya `not_estimable` |
 | `privacy_suppression` | info | küçük hücreler bastırıldı |
+| `robustness_expectation_conflict` | error | context expectation ile denormalized conditions manifest çelişiyor |
+| `criterion_unit_mismatch` | error | tek relations selection'ında unit/aggregation contract'ları farklı |
+| `cut_sweep_not_registered` | error | sweep kayıtlı değil veya requested cut registered setin subset'i değil |
+| `criterion_target_leakage` | warning/error | criterion target skorun cebirsel türevi; relations evidence bloklanır |
 
 Registry büyüyebilir; yayınlanmış code'un anlamı patch release'de değiştirilmez. Mesajların Türkçe/İngilizce sunumu ileride değişebilir; code sabit kalır.
 
@@ -1327,3 +1371,70 @@ Version registry değişikliği yalnız etkilenen contract ile sınırlıdır:
 | `backend_registry` | 2 → 3 | Dondurulmamış `SimplyAgree` production vaadinin kaldırılması ve v0.2/future adapter candidate olarak defer edilmesi |
 
 Public metric/method seti değişmediği için `method_registry` 2'de; schema, canonicalization, fingerprint, inference, resample, RNG, acceptance, result ve condition contract sürümleri de değişmeden kalır.
+
+## 25. Pre-M4 contract-repair implementation baseline
+
+Bu bölüm M4 estimator'ları yazılmadan önceki versioned software contract'tır. Önceki bir ifade bu bölümle çelişirse bu bölüm geçerlidir. `score_robustness()`, `score_relations()`, `group_diagnostics()` ve `decision_concordance()` bu repair'de implement edilmez.
+
+### 25.1 Source-of-truth ve validation
+
+- Robustness expectation source-of-truth `context$robustness`tır. `conditions` kopyası aynı ID için exact eşleşmezse `robustness_expectation_conflict` analysis'i bloklar. Yalnız `construct_review_status="approved"` eligible'dır.
+- `external_criteria`, yalnız unique-ID `pair_criterion_spec` koleksiyonudur. Canonical `criteria$criterion_id` buna foreign-key benzeri bağlanır. Tek selection'da unit veya aggregation farklıysa `criterion_unit_mismatch` error'ı verilir. `target_relation="algebraic_derivative"` relations'i bloklar; unknown/partial durum result interpretation limit'inde kalır.
+- `groups`, `list(specs=<pair_group_spec collection>, privacy=<pair_privacy_spec>)` canonical shape'ine normalize edilir. Character shorthand artık kabul edilmez. Eksik policy, authorization false, absent group column veya absent predeclared reference level coarse eligibility'yi bloklar.
+- `pair_reference(role="gold_standard")`, yalnız `pair_criterion_evidence_spec` kabul eder. Arbitrary nonempty list `gold_standard_evidence_required` gate'ini geçemez.
+
+Validation order structural → relational → semantic → design olarak kalır. Yeni checks bu sırada canonical table semantics, context-linked relational checks ve coarse eligibility'ye yerleştirilir; M3 estimator code'u değişmez.
+
+### 25.2 Deterministic M4 registry
+
+Internal `pair_m4_metric_registry()` her satırda `module`, `metric_id`, `method_id`, `formula_version/formula`, eligible scale, required design/metadata, activation, denominator, missing-data semantics, aggregation behavior, inference eligibility, inference-validation family, auto-inference flag, interpretation restriction ve backend tutar. `pair_m4_auto_dispatch_registry()` module × scale × design kararlarını versioned taşır. M4 simulation/inference validation henüz yapılmadığı için bütün M4 registry satırlarında `auto_inference_enabled=FALSE`dır.
+
+Robustness auto bundle:
+
+| Scale | Auto metrics |
+|---|---|
+| binary | `unchanged_rate`, `higher_rate`, `equal_rate`, `lower_rate`, `invariance_success_rate`, `expected_change_detection_rate`, `direction_compliance`; yön binary `positive_category` orientation'ını kullanır |
+| ordinal non-equal | binary bundle; ordered category sırası yön orientation'ıdır |
+| ordinal equal | ordinal non-equal bundle + `mean_signed_change`, `median_signed_change`, `mean_absolute_change`, `median_absolute_change` |
+| continuous | `unchanged_rate`, `invariance_success_rate`, `expected_change_detection_rate`, directional expectation varsa `direction_compliance` + aynı dört score-unit change metric; category transition-rate metrikleri yoktur |
+
+`category_step_distance` yalnız ordinal scale'de `metrics=c("auto","category_step_distance")` gibi explicit additive activation'dır. Numeric metricler non-equal ordinal scale'de `scale_metric_mismatch` verir. `per_pair` weight 1; `per_original` current stratum'da `1/m_i`dir ve count/denominator provenance zorunludur.
+
+Relations method seti `auto/pearson/spearman/point_biserial` ile sınırlıdır. Auto criterion scale dispatch binary→`point_biserial_correlation`, ordinal→`spearman_correlation`, continuous→`pearson_correlation`dır. Polychoric/polyserial ve latent adapters v0.2/future'dır.
+
+Group auto evidence preference versioned olarak agreement → differences → failures → decisions'dır ve yalnız eligible family seçilir. Numeric/equal-spacing conditional method `D=target-comparator`, `C=comparator-mean(comparator)`, treatment-coded `stats::lm(D ~ C * group)` ve canonical `group_difference_at_center`, `comparator_slope`, `group_comparator_interaction` ID'lerini kullanır. Binary/non-equal ordinal ID'leri `conditional_higher_rate`, `conditional_equal_rate`, `conditional_lower_rate`, `conditional_transition_probability`, `reference_group_contrast`tır. Zero denominator `empty_stratum`; protected nonzero cell privacy suppression'dır. v0.1 group backend native/base `stats`tır; group `lme4` future adapter, experimental G `lme4` ownership'i değişmez.
+
+Decision neutral auto IDs `decision_concordance_rate`, `target_higher_decision_rate`, `target_lower_decision_rate`, `decision_transition_probability`dır. Gold gate arkasındaki exact criterion IDs/formüller 04 §20.5 ile aynıdır. Reference=criterion truth, target=evaluated classifier orientation'ı ve denominator-zero `not_estimable/zero_denominator` davranışı registry'den gelir. Output class yalnız `pair_decision_concordance`dır.
+
+### 25.3 Privacy ledger ve result boundary
+
+`pair_suppression_ledger()` explicit `pair_privacy_spec` ister. Cell input contract'ı unique `cell_id`, nonnegative integer `n_eligible` ve joint/intersectional `group_signature`dır. Nonzero `n_eligible < min_cell` primary suppression; `n=0` `not_estimable/empty_stratum`dır. Published partition'da tam bir suppressed cell varsa partition total/marginal complementary suppression alır. Algorithm deterministic conservative'dir; optimal SDC solver değildir ve “anonymous data” iddiası yapmaz.
+
+Ledger public result assembly'den önce uygulanır. Keyed estimates/contrasts/diagnostics/missingness numeric alanları redacted edilir; status/reason `suppressed/privacy_suppression` olur. Suppressed estimand bootstrap draw column'u ve resample manifests artifact'tan kaldırılır. Acceptance önce suppression status'unu kontrol eder ve `indeterminate/privacy_suppression` verir. Sanitized ledger result artifact'ında policy+algorithm provenance olarak saklanabilir; suppressed original count hiçbir accessor üzerinden tutulmaz. Result schema `estimate_status`a `suppressed` ekler.
+
+### 25.4 Decision ve terminology contracts
+
+Decision rounding stage `before_classification`dır. Allowed rules `none/round/floor/ceiling`; precision rounding açıksa nonnegative integerdir. Missing policy `error/no_score_category/manual_review/complete_case`dır ve complete-case yalnız explicit operational seçim olabilir. Labels unique; positive category labels içinde; aggregation varsa provenance zorunludur.
+
+`pair_cut_sweep_spec` explicit sorted values/range/spacing, rationale, owner/source, registration status/time, version/provenance, `analysis_label="predeclared_sensitivity_analysis"` ve `optimization_permitted=FALSE` taşır. Production policy yalnız predeclared sweep kabul eder; requested values registered setin subset'i olmalıdır.
+
+Gold terminology structural gate; scientific certification değildir. Context snapshot'ında gold terimleri `conditionally_allowed` olarak tutulur ve genel `allowed` listesine henüz girmez. `pair_gold_terminology_available(context, classification_design=TRUE)` ancak validated gold reference evidence ve nonempty positive class ile true olur; analysis-level terminology resolver ancak bundan sonra conditional listeyi açar. Gate yoksa false-positive/negative, sensitivity, specificity, accuracy, PPV/NPV isimleri yasaktır; neutral directional discordance isimleri kullanılır.
+
+### 25.5 Version impact
+
+| Contract/schema | Önce → sonra | Gerekçe |
+|---|---:|---|
+| `condition_registry` | 2 → 3 | robustness conflict, criterion unit/leakage ve cut-sweep typed codes |
+| `spec_schema` | 2 → 3 | criterion, group, cut-sweep ve criterion-evidence spec'leri; lossless decision policy |
+| `context_schema` | 1 → 2 | validated criteria/groups, terminology gate ve M4 metadata ownership |
+| `canonical_schema` | 1 → 2 | construct-review allowed-values ve context-linked criterion/robustness semantics |
+| `design_contract` | 1 → 2 | robustness equality, criterion link, group reference/authorization eligibility |
+| `analysis_plan_contract` | 2 → 3 | M4 selector/auto-dispatch contracts |
+| `estimand_contract` | 2 → 3 | M4 exact IDs, denominators, weighting ve suppression status |
+| `method_registry` | 2 → 3 | complete four-module M4 metric/method/dispatch rows |
+| `inference_validation_registry` | 1 → 2 | M4 families için planned/not-validated kayıtlar; auto inference kapalı |
+| `result_schema` | 1 → 2 | suppressed estimate status ve centralized privacy artifact behavior |
+
+`design_schema=1`, `analysis_plan_schema=2` ve `backend_registry=3` kalır: object field shape veya production backend mapping değişmemiştir. Canonicalization byte semantics değişmediği için `canonicalization=1`; SHA-256 algoritması ve fingerprint envelope değişmediği için `fingerprint=1` ve `fingerprint_algorithm="sha256"` kalır. Context/data/design/analysis ID'leri etkilenen embedded contract versions nedeniyle kontrollü değişebilir; bu fingerprint algoritması değişikliği değildir.
+
+Bu repair M4 estimator implementation'ı, group `lme4`, polychoric/polyserial, optimized cut selection, overall audit verdict veya quality score eklemez. Review ve history-preserving main merge + main CI sonrasında oluşturulacak `pre-m4-contract-baseline` tag'inden önce M4 başlamaz.

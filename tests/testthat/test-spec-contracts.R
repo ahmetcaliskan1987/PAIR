@@ -3,6 +3,7 @@ test_that("M1 public constructor API is exported", {
     "pair_scale", "pair_selector", "pair_aggregation", "pair_inference",
     "pair_icc", "pair_decision_policy", "pair_privacy", "pair_reference", "pair_facet",
     "pair_robustness_expectation", "pair_acceptance_criterion",
+    "pair_criterion", "pair_group", "pair_cut_sweep", "pair_criterion_evidence",
     "audit_context", "pair_data", "audit_design"
   )
   expect_true(all(expected %in% getNamespaceExports("PAIR")))
@@ -75,7 +76,7 @@ test_that("gold-standard terminology requires criterion evidence", {
   ref <- pair_reference(
     "gold_standard", "single_rater", selector = selector,
     rationale = "Criterion reference",
-    criterion_evidence = list(independent = TRUE, source = "external study")
+    criterion_evidence = pair_fixture_criterion_evidence()
   )
   expect_identical(ref$role, "gold_standard")
 })
@@ -97,9 +98,11 @@ test_that("technical defaults remain explicit implementation settings", {
 test_that("facet, robustness, decision, and acceptance specs are inert contracts", {
   facet <- pair_facet("item_id", "random", "target item universe")
   robustness <- pair_robustness_expectation(
-    "cond-1", "change", "higher", "reviewed", "More evidence should score higher"
+    "cond-1", "change", "higher", "approved", "More evidence should score higher"
   )
-  decision <- pair_decision_policy(2, "lower_inclusive", "response")
+  decision <- pair_decision_policy(
+    2, "lower_inclusive", "response", labels = c("below", "at_or_above")
+  )
   criterion <- pair_acceptance_criterion(
     id = "agr-1", module = "agreement", estimand = "weighted_agreement",
     metric = "quadratic_weighted_kappa", scope = "all responses",

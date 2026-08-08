@@ -16,7 +16,10 @@ Description: Provides infrastructure for design-aware psychometric auditing of
     The M3 stable-modules-A implementation provides scale-aware agreement,
     differences, and observed repeatability/reproducibility evidence with
     explicit optional ICC and Gwet adapter contracts. Later evidence modules,
-    G-study fitting, and the Shiny interface are not yet implemented.
+    G-study fitting, and the Shiny interface are not yet implemented. The
+    pre-M4 contract layer freezes validated robustness, criterion, group,
+    decision-policy, terminology-gate, metric-registry, and centralized
+    privacy-suppression infrastructure without implementing M4 estimators.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:

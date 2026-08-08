@@ -1,6 +1,6 @@
 test_that("M1 condition registry and strict allowlist remain frozen", {
   registry <- PAIR:::pair_condition_registry()
-  expect_true(all(registry$registry_version == 2L))
+  expect_true(all(registry$registry_version == 3L))
   expect_identical(
     PAIR:::pair_strict_condition_codes(),
     c("id_numeric_coercion_unacknowledged", "ordered_factor_order_mismatch")

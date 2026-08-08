@@ -60,7 +60,10 @@ pair_result_estimate_table <- function(plan, bootstrap, counts, scale) {
 }
 
 pair_estimability_issues <- function(estimates, module) {
-  affected <- estimates[estimates$status != "complete", , drop = FALSE]
+  affected <- estimates[
+    estimates$status %in% c("estimate_only", "not_estimable"),
+    , drop = FALSE
+  ]
   if (!nrow(affected)) return(pair_issue_table())
   vctrs::vec_rbind(!!!lapply(seq_len(nrow(affected)), function(i) {
     pair_issue(
@@ -94,6 +97,7 @@ pair_run_common_engine <- function(
   ),
   call = NULL,
   analysis_class = NULL,
+  privacy_ledger = NULL,
   signal = TRUE
 ) {
   if (!inherits(design, "pair_design") || !inherits(plan, "pair_analysis_plan")) {
@@ -106,6 +110,21 @@ pair_run_common_engine <- function(
   bootstrap <- pair_run_cluster_bootstrap(prepared, design, plan, estimator)
   estimates <- pair_result_estimate_table(plan, bootstrap, counts, design$scale)
   if (is.null(missingness)) missingness <- pair_default_missingness(plan, counts)
+  privacy_issues <- pair_issue_table()
+  if (!is.null(privacy_ledger)) {
+    estimates <- pair_redact_keyed_table(estimates, privacy_ledger)
+    diagnostics <- pair_redact_nested_tables(diagnostics, privacy_ledger)
+    missingness <- pair_redact_keyed_table(missingness, privacy_ledger)
+    bootstrap <- pair_redact_bootstrap(bootstrap, privacy_ledger)
+    suppressed <- pair_suppressed_quantity_ids(privacy_ledger)
+    if (length(suppressed)) {
+      privacy_issues <- pair_issue(
+        "privacy_suppression", "privacy", severity = "info", module = plan$module,
+        entity_ids = suppressed,
+        message = "One or more result quantities were redacted by the declared disclosure-control policy."
+      )
+    }
+  }
   acceptance_result <- pair_evaluate_acceptance(
     design$context$acceptance_criteria,
     plan,
@@ -117,6 +136,7 @@ pair_run_common_engine <- function(
     design$issues,
     bootstrap$issues,
     pair_estimability_issues(estimates, plan$module),
+    privacy_issues,
     acceptance_result$issues
   )
   result <- pair_new_result(
@@ -129,6 +149,7 @@ pair_run_common_engine <- function(
     issues = all_issues,
     evidence_claim = evidence_claim,
     bootstrap = bootstrap,
+    privacy_ledger = privacy_ledger,
     call = call,
     analysis_class = analysis_class
   )

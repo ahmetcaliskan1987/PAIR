@@ -2,7 +2,7 @@ test_that("canonical schema prototype has frozen table order", {
   schema <- PAIR:::pair_canonical_schema()
 
   expect_s3_class(schema, "pair_schema_prototype")
-  expect_identical(schema$schema_version, 1L)
+  expect_identical(schema$schema_version, 2L)
   expect_identical(schema$canonicalization_version, 1L)
   expect_identical(
     schema$table_order,
@@ -58,7 +58,7 @@ test_that("result schema maps required methodology fields", {
   estimate_names <- names(schema$table_prototypes$estimates)
 
   expect_s3_class(schema, "pair_result_schema_prototype")
-  expect_identical(schema$schema_version, 1L)
+  expect_identical(schema$schema_version, 2L)
   expect_true(
     all(
       c(
@@ -78,6 +78,7 @@ test_that("result schema maps required methodology fields", {
   expect_true("evidence_claim" %in% schema$top_level_fields)
   expect_true("not_estimable" %in% schema$result_status)
   expect_true("estimate_only" %in% schema$estimate_status)
+  expect_true("suppressed" %in% schema$estimate_status)
   expect_identical(
     schema$warning_source,
     "issues[severity == 'warning', ]"
