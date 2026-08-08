@@ -9,8 +9,10 @@
 #' and observed repeatability/reproducibility evidence on top of the frozen
 #' context, design, inference, acceptance, ICC, and optional-adapter contracts.
 #' The M5 experimental layer adds only frozen complete-crossing G-study
-#' templates through an optional `lme4` backend. D-study fitting and the Shiny
-#' interface remain intentionally outside this milestone.
+#' templates through an optional `lme4` backend. The optional local Shiny
+#' presentation layer delegates all analysis and disclosure control to the
+#' same validated R engine. D-study fitting remains intentionally outside this
+#' version.
 #'
 #' @keywords internal
 #' @name PAIR-package
