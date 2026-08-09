@@ -28,7 +28,7 @@ m7_context_inputs <- function(...) {
 
 test_that("Context defaults to Basic and labels progressive disclosure accessibly", {
   skip_if_not_installed("shiny")
-  html <- htmltools::renderTags(PAIR:::mod_context_ui("context"))$html
+  html <- paste(as.character(PAIR:::mod_context_ui("context")), collapse = "\n")
   expect_match(html, 'role="radiogroup"')
   expect_match(html, 'value="basic" checked="checked"')
   expect_match(html, "Basic mode contains the context needed for a standard AI–human scoring audit.", fixed = TRUE)
