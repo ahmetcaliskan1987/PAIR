@@ -42,3 +42,6 @@ A \code{pair_differences} / \code{pair_result} object.
 \description{
 Evaluate directional and conditional target-minus-comparator differences
 }
+\examples{
+vignette("getting-started", package = "PAIR")
+}

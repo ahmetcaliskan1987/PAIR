@@ -242,6 +242,10 @@ pair_gstudy_estimate_table <- function(plan, bootstrap, n_units, scale) {
 #' @param control Optional [pair_g_control()] backend control.
 #'
 #' @return A `pair_gstudy` / `pair_result` object.
+#' @examples
+#' # This experimental function requires an eligible complete, all-random design
+#' # and the Suggested package lme4. See ?score_gstudy for its frozen limits.
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 score_gstudy <- function(
   design,

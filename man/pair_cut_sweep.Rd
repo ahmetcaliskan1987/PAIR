@@ -34,3 +34,7 @@ A validated \code{pair_cut_sweep_spec} object.
 \description{
 Register a predeclared decision cut sweep
 }
+\examples{
+pair_cut_sweep(c(2, 3), "Sensitivity analysis", "audit owner", "protocol",
+  "2026-01-01", "1")
+}

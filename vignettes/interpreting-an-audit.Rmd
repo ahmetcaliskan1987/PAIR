@@ -1,0 +1,168 @@
+---
+title: "Interpreting a PAIR audit"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interpreting a PAIR audit}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(crayon.enabled = FALSE)
+library(PAIR)
+```
+
+This synthetic example demonstrates how several evidence results coexist
+without being collapsed into a validity, fairness, reliability, or AI-quality
+verdict. It uses no personal or production data.
+
+## A declared context with disclosure and decision policies
+
+```{r context}
+scale <- pair_scale("continuous")
+group_spec <- pair_group(
+  variable = "group", purpose = "predeclared descriptive review",
+  reference_level = "A", use_authorized = TRUE,
+  authorization_basis = "synthetic example",
+  authorization_provenance = list(protocol_id = "synthetic-groups-v1")
+)
+decision_policy <- pair_decision_policy(
+  cuts = 3, boundary = "lower_inclusive", unit = "response",
+  labels = c("not_pass", "pass"), missing = "complete_case"
+)
+reference <- pair_reference(
+  role = "operational_reference", construction = "single_rater",
+  selector = pair_selector("human", scoring_config_id = "human"),
+  rationale = "Synthetic human comparator for an operational demonstration"
+)
+robustness <- list(
+  pair_robustness_expectation("invariant-1", "invariant", "not_applicable",
+    "approved", "Synthetic construct review", family_id = "synthetic-1"),
+  pair_robustness_expectation("increase-1", "change", "higher",
+    "approved", "Synthetic construct review", family_id = "synthetic-2")
+)
+context <- audit_context(
+  purpose = "Synthetic interpretation example",
+  construct = "synthetic score",
+  population = "synthetic examinees",
+  intended_use = "documentation only",
+  stakes = "low", ai_role = "research", scale = scale,
+  reference = reference,
+  decision_policy = decision_policy,
+  groups = list(specs = group_spec, privacy = pair_privacy(min_cell = 3)),
+  robustness = robustness
+)
+```
+
+The reference is operational, not a gold standard. Therefore the decision
+result below describes concordance and directional discrepancies; it does not
+claim criterion sensitivity, specificity, or accuracy.
+
+## Synthetic data and observed design
+
+```{r design}
+responses <- data.frame(
+  response_id = c(paste0("r", 1:8), "r1p", "r2p"),
+  person_id = c(paste0("p", 1:8), "p1", "p2"),
+  item_id = "i1"
+)
+persons <- data.frame(
+  person_id = paste0("p", 1:8),
+  group = c("A", "A", rep("B", 6))
+)
+base_ai <- c(2, 3.2, 3.5, 4, 2.8, 4.2, 3.1, 3.8)
+base_human <- c(2, 3, 3, 4, 3, 4, 3, 4)
+ratings <- rbind(
+  data.frame(
+    rating_id = paste0("ai", 1:10),
+    response_id = responses$response_id,
+    scoring_config_id = "ai",
+    score = c(base_ai, 2, 4), rating_status = "scored"
+  ),
+  data.frame(
+    rating_id = paste0("human", 1:8),
+    response_id = paste0("r", 1:8),
+    scoring_config_id = "human",
+    score = base_human, rating_status = "scored"
+  )
+)
+scoring_configs <- data.frame(
+  scoring_config_id = c("ai", "human"),
+  source = c("ai", "human"), rater_id = c("model", "teacher"),
+  model_id = c("model-v1", NA), prompt_id = c("prompt-v1", NA),
+  score_origin = "individual_rating"
+)
+conditions <- data.frame(
+  condition_id = c("invariant-1", "increase-1"),
+  original_response_id = c("r1", "r2"),
+  perturbed_response_id = c("r1p", "r2p"),
+  perturbation_type = c("formatting", "substantive"),
+  expected_behavior = c("invariant", "change"),
+  expected_direction = c("not_applicable", "higher"),
+  construct_review_status = "approved",
+  family_id = c("synthetic-1", "synthetic-2")
+)
+
+data <- pair_data(responses, ratings, scoring_configs,
+  persons = persons, conditions = conditions)
+design <- audit_design(data, context, strict = FALSE)
+design$eligible_modules
+```
+
+## Evidence, suppression, and limits
+
+```{r evidence}
+agreement <- score_agreement(
+  design, "ai", "human", metrics = c("mae", "lin_ccc"),
+  inference = pair_inference(method = "none")
+)
+differences <- score_differences(
+  design, "ai", "human", metrics = c("mean_signed_difference", "mae"),
+  diagnostics = "none", inference = pair_inference(method = "none")
+)
+robustness_result <- score_robustness(
+  design, "ai", by = NULL,
+  metrics = c("invariance_success_rate", "expected_change_detection_rate",
+              "direction_compliance"),
+  inference = pair_inference(method = "none")
+)
+groups_result <- group_diagnostics(
+  design, "ai", "human", groups = "group", evidence = "differences",
+  inference = pair_inference(method = "none")
+)
+decisions <- decision_concordance(
+  design, "ai", "human", inference = pair_inference(method = "none")
+)
+
+estimates(agreement)
+estimates(differences)
+estimates(robustness_result)
+estimates(groups_result)
+estimates(decisions)
+```
+
+The small group A is below the declared disclosure minimum, so its protected
+group result is suppressed: values and sensitive denominators are redacted.
+This is not evidence of no group difference. The operational reference also
+does not authorize gold-standard terminology. Inspect issues(), diagnostics(),
+acceptance(), and reason_code alongside estimates.
+
+```{r limits}
+issues(groups_result)
+unique(groups_result$estimates$status)
+unique(decisions$estimates$metric)
+```
+
+## Experimental G-study
+
+`score_gstudy()` is an experimental component and is intentionally not run in
+this general-purpose vignette. It requires a complete, fully crossed,
+all-random person-facet design and the optional `lme4` backend. Its supported
+one- and two-facet templates, eligibility requirements, and
+not-estimable/blocked outcomes are documented in `?score_gstudy`. A G-study
+does not produce a D-study or expand the stable evidence scope.
+
+No single row in these outputs settles whether an AI system is valid, fair, or
+appropriate for a use. PAIR preserves evidence and its limits; governance and
+decision responsibility remain with the audit owner.

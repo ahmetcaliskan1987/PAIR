@@ -46,19 +46,19 @@ mod_data_ui <- function(id) {
 
 mod_data_server <- function(id, context) {
   shiny::moduleServer(id, function(input, output, session) {
-    data <- shiny::reactiveVal(NULL)
+    canonical_data <- shiny::reactiveVal(NULL)
     notices <- shiny::reactiveVal(pair_app_notice_table(list()))
     shiny::observeEvent(input$validate_data, {
       shiny::req(context())
       captured <- pair_app_capture(pair_app_uploaded_bundle(input, context()$scale), "canonical_data")
-      data(captured$value); notices(pair_app_notice_table(captured$notices))
+      canonical_data(captured$value); notices(pair_app_notice_table(captured$notices))
     })
     output$data_issues <- shiny::renderTable(notices(), striped = TRUE)
     output$data_status <- shiny::renderText({
-      value <- data()
+      value <- canonical_data()
       if (is.null(value)) "Canonical data have not been validated."
       else paste("Canonical fingerprint:", value$fingerprint)
     })
-    list(data = shiny::reactive(data()), issues = shiny::reactive(notices()))
+    list(data = shiny::reactive(canonical_data()), issues = shiny::reactive(notices()))
   })
 }

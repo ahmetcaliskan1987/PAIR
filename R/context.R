@@ -290,6 +290,11 @@ pair_new_context <- function(fields, status = c("complete", "incomplete")) {
 #'
 #' @return A complete `pair_context` object. The incomplete context used by
 #'   [audit_design()] is an explicit CLI fallback and is not produced here.
+#' @examples
+#' audit_context(
+#'   "Synthetic audit", "synthetic construct", "synthetic population",
+#'   "documentation", "low", "research", pair_scale("continuous")
+#' )
 #' @export
 audit_context <- function(
   purpose,

@@ -58,3 +58,13 @@ A \code{pair_acceptance_criterion_spec} object. It is not evaluated in M1.
 \description{
 Register a versioned acceptance criterion
 }
+\examples{
+pair_acceptance_criterion(
+  id = "agreement-1", module = "agreement", estimand = "exact_agreement",
+  metric = "exact_agreement", scope = "synthetic example", operator = ">=",
+  threshold = 0.8, uncertainty_rule = "point_estimate", min_coverage = 0.8,
+  missing_policy = "report_separately", rationale = "Example only",
+  owner = "audit owner", version = "1", registered_at = "2026-01-01",
+  registration = "predeclared"
+)
+}

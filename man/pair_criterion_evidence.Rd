@@ -47,3 +47,10 @@ A validated \code{pair_criterion_evidence_spec} object.
 This constructor checks completeness only. It does not certify scientific
 criterion validity or gold-standard quality.
 }
+\examples{
+pair_criterion_evidence(
+  "criterion-1", "synthetic source", list(id = "evidence-1"),
+  "independent", "Independent source.", "before_target", "Collected earlier.",
+  "Aligned construct.", "pass", "registered protocol", "1"
+)
+}

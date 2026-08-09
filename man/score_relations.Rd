@@ -41,3 +41,6 @@ A \code{pair_relations} / \code{pair_result} object.
 \description{
 Evaluate relations-to-other-variables evidence for declared external criteria
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

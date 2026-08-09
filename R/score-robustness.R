@@ -136,6 +136,8 @@ pair_robustness_metric_value <- function(metric, data, scale, weights) {
 #' @param inference A [pair_inference()] specification.
 #'
 #' @return A `pair_robustness` / `pair_result` object.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 score_robustness <- function(
   design,

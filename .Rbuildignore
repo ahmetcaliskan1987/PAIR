@@ -7,3 +7,5 @@
 ^docs$
 ^PAIR_[0-9.]+\.tar\.gz$
 ^PAIR\.Rcheck$
+^tools$
+^vignettes/.*\\.html$

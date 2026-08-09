@@ -1,8 +1,12 @@
 # Shiny presentation boundary.  This file deliberately contains no metric,
 # inference, acceptance, or disclosure-control calculations.
 
+pair_shiny_backend_available <- function() {
+  requireNamespace("shiny", quietly = TRUE)
+}
+
 pair_require_shiny <- function() {
-  if (!requireNamespace("shiny", quietly = TRUE)) {
+  if (!pair_shiny_backend_available()) {
     pair_abort(
       "backend_not_available",
       "The optional Shiny presentation backend is not installed.",
@@ -184,6 +188,8 @@ pair_app_server <- function(input, output, session) {
 #' @param port Optional local TCP port.
 #' @param launch.browser Whether Shiny should open a browser.
 #' @return Starts a local Shiny application invisibly.
+#' @examples
+#' if (interactive()) run_app()
 #' @export
 run_app <- function(host = "127.0.0.1", port = NULL, launch.browser = interactive()) {
   pair_require_shiny()

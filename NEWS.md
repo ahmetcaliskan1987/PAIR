@@ -1,36 +1,17 @@
-# PAIR 0.0.0.9000
+# PAIR 0.1.0
 
-## Pre-M3 contract repair
+First public release candidate.
 
-- Added the backend-independent `pair_icc()` / `pair_icc_spec` contract and a
-  conservative, versioned `irr` support matrix.
-- Added deterministic M3 metric-selection contracts, including explicit
-  `category_step_distance`, Gwet AC1/AC2 mappings, and repeatability
-  coefficient gating.
-- Assigned observed stability evidence to `score_stability()` and retained
-  random-facet variance/generalizability decomposition under experimental
-  `score_gstudy()`.
-- No M3 evidence calculation function was implemented.
-
-## M2 common engine
-
-- Added an internal deterministic, versioned `pair_analysis_plan` contract.
-- Added the common `pair_result` schema, accessors, status semantics, and
-  method-provenance foreign keys.
-- Added single-process design-aware cluster bootstrap with local deterministic
-  RNG, joint contrasts, percentile intervals, and machine-readable draw
-  failures.
-- Added criterion-level acceptance evaluation for predeclared and post-hoc
-  criteria; no overall audit verdict is produced.
-- Kept all evidence functions, G-study fitting, and Shiny outside M2.
-
-## M1 contracts
-
-- Added configuration constructors, context, canonical relational data,
-  fingerprinting, design validation, eligibility, and typed conditions.
-
-## M0 package skeleton
-
-- Established package metadata, namespace, documentation, testing, and CI.
-- Added versioned condition-code, schema-prototype, and fingerprint scaffolding.
-- No evidence-analysis or Shiny functionality is implemented.
+- Adds the stable v0.1 context, canonical-data, design, agreement,
+  differences, repeatability/reproducibility, robustness, relations, group,
+  and decision-concordance workflow for pre-generated scores.
+- Adds machine-readable estimability, uncertainty, provenance, acceptance, and
+  disclosure-suppression result contracts; PAIR does not produce an overall AI
+  quality score or automated approval decision.
+- Adds the experimental, optional-`lme4` `score_gstudy()` implementation for
+  the frozen complete-crossing current-design templates only. D-study fitting
+  is not included.
+- Adds an optional local Shiny presentation layer that delegates all analysis
+  and privacy enforcement to the existing R engine.
+- Adds reproducible synthetic-data vignettes, package citation metadata, and
+  CRAN-oriented release documentation.

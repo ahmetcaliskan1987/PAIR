@@ -32,3 +32,9 @@ A \code{pair_robustness_expectation_spec} object.
 \description{
 Define an expected robustness response
 }
+\examples{
+pair_robustness_expectation(
+  "condition-1", "invariant", "not_applicable", "approved",
+  "Synthetic construct review."
+)
+}

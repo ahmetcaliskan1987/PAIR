@@ -690,6 +690,19 @@ pair_construct_data <- function(
 #' or `not_applicable` tags; tags are included in the fingerprint.
 #'
 #' @return A canonical, deterministically ordered `pair_data` object.
+#' @examples
+#' responses <- data.frame(response_id = "r1", person_id = "p1", item_id = "i1")
+#' ratings <- data.frame(
+#'   rating_id = c("a1", "h1"), response_id = "r1",
+#'   scoring_config_id = c("ai", "human"), score = c(1, 1),
+#'   rating_status = "scored"
+#' )
+#' scoring_configs <- data.frame(
+#'   scoring_config_id = c("ai", "human"), source = c("ai", "human"),
+#'   rater_id = c("model", "teacher"), model_id = c("m1", NA),
+#'   prompt_id = c("p1", NA), score_origin = "individual_rating"
+#' )
+#' pair_data(responses, ratings, scoring_configs)
 #' @export
 pair_data <- function(
   responses,

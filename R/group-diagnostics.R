@@ -177,6 +177,8 @@ pair_group_map_value <- function(data, map, scale) {
 #' @param inference A [pair_inference()] specification.
 #'
 #' @return A `pair_group_diagnostics` / `pair_result` object.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 group_diagnostics <- function(
   design,

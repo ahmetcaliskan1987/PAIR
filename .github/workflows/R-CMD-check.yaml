@@ -59,7 +59,7 @@ jobs:
           install-pandoc: false
       - name: Build and check with hard dependencies
         run: |
-          R CMD build . --no-manual
+          R CMD build . --no-manual --no-build-vignettes
           R CMD check --no-manual PAIR_*.tar.gz
       - name: Install and run base-R M4, Pre-M5, and M6 core smoke tests
         run: |
@@ -86,7 +86,7 @@ jobs:
           install-pandoc: false
       - name: Build and check without direct Suggested dependencies
         run: |
-          R CMD build . --no-manual
+          R CMD build . --no-manual --no-build-vignettes
           R CMD check --no-manual PAIR_*.tar.gz
       - name: Install and run base-R M4, Pre-M5, and M6 core smoke tests
         run: |

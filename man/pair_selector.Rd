@@ -24,3 +24,6 @@ A \code{pair_selector_spec} object.
 \description{
 Select one source or scoring configuration
 }
+\examples{
+pair_selector("ai", scoring_config_id = "model-v1")
+}

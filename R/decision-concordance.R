@@ -178,6 +178,8 @@ pair_decision_metric_value <- function(metric, data, policy, reference_level = N
 #' @param inference A [pair_inference()] specification.
 #'
 #' @return A `pair_decision_concordance` / `pair_result` object.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 decision_concordance <- function(
   design,

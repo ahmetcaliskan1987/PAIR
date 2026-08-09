@@ -31,3 +31,9 @@ It does not calculate an ICC and its specification is independent of any
 backend package. ICC is available only for continuous scores or ordinal
 scores with an explicitly justified equal-spacing contract.
 }
+\examples{
+pair_icc(
+  "two_way_random", "absolute_agreement", "single", "rater_universe",
+  pair_aggregation(method = "none")
+)
+}

@@ -31,3 +31,6 @@ model and does not require \code{lme4} to be installed.
 the locked \code{NLOPT_LN_BOBYQA} algorithm. PAIR does not retry another
 optimizer and does not pass arbitrary backend controls through this object.
 }
+\examples{
+pair_g_control()
+}

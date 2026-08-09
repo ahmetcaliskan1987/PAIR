@@ -61,3 +61,10 @@ A validated \code{pair_criterion_spec} object.
 \code{pair_criterion()} records a criterion's observable contract. It does not
 establish criterion validity or gold-standard status.
 }
+\examples{
+pair_criterion(
+  "criterion-1", "response", pair_scale("continuous"), "higher",
+  "before_target", "synthetic external source", list(id = "source-1"),
+  "independent", "Independent collection.", "Related construct.", "1"
+)
+}

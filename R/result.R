@@ -290,6 +290,8 @@ pair_new_result <- function(
 #' @param x A PAIR result.
 #' @param ... Reserved for future methods.
 #' @return The stored estimates table; no calculation is performed.
+#' @examples
+#' vignette("getting-started", package = "PAIR")
 #' @export
 estimates <- function(x, ...) UseMethod("estimates")
 
@@ -299,6 +301,8 @@ estimates.pair_result <- function(x, ...) x$estimates
 #' Extract diagnostics from a PAIR result
 #' @inheritParams estimates
 #' @return The stored diagnostics list.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 diagnostics <- function(x, ...) UseMethod("diagnostics")
 
@@ -308,6 +312,8 @@ diagnostics.pair_result <- function(x, ...) x$diagnostics
 #' Extract issues from a PAIR result
 #' @inheritParams estimates
 #' @return The stored machine-readable issues table.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 issues <- function(x, ...) UseMethod("issues")
 
@@ -317,6 +323,8 @@ issues.pair_result <- function(x, ...) x$issues
 #' Extract warnings from a PAIR result
 #' @inheritParams estimates
 #' @return Exactly the rows of `issues(x)` whose severity is `"warning"`.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 pair_warnings <- function(x, ...) UseMethod("pair_warnings")
 
@@ -328,6 +336,8 @@ pair_warnings.pair_result <- function(x, ...) {
 #' Extract criterion-level acceptance evaluations
 #' @inheritParams estimates
 #' @return The stored acceptance-evaluation table.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 acceptance <- function(x, ...) UseMethod("acceptance")
 

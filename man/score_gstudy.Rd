@@ -49,3 +49,8 @@ This experimental function implements only the three frozen complete,
 all-random observed-score templates. It does not conduct a D-study, search
 an optimal design, or make an overall reliability verdict.
 }
+\examples{
+# This experimental function requires an eligible complete, all-random design
+# and the Suggested package lme4. See ?score_gstudy for its frozen limits.
+vignette("interpreting-an-audit", package = "PAIR")
+}

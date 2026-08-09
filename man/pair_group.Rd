@@ -36,3 +36,7 @@ A validated \code{pair_group_spec} object.
 PAIR records the user's declaration and provenance; it does not grant legal
 or ethical authorization.
 }
+\examples{
+pair_group("group", "Synthetic review", "A", TRUE, "Example authorization",
+  list(protocol_id = "synthetic-groups-v1"))
+}

@@ -37,6 +37,8 @@ pair_combine_estimators <- function(...) {
 #' @param inference A [pair_inference()] specification.
 #'
 #' @return A `pair_agreement` / `pair_result` object.
+#' @examples
+#' vignette("getting-started", package = "PAIR")
 #' @export
 score_agreement <- function(
   design,

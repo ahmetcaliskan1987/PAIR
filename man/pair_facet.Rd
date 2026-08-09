@@ -23,3 +23,6 @@ A \code{pair_facet_spec} object.
 \description{
 Define a G-study or design facet
 }
+\examples{
+pair_facet("item_id", "random", "target item universe")
+}

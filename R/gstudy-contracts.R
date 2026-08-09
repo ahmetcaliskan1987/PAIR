@@ -26,6 +26,8 @@ pair_gstudy_control_error <- function(message, field) {
 #'
 #' @return A validated `pair_g_control` object. This constructor does not fit a
 #'   model and does not require `lme4` to be installed.
+#' @examples
+#' pair_g_control()
 #' @export
 pair_g_control <- function(
   optimizer = "nloptwrap",

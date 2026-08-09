@@ -113,6 +113,8 @@ pair_difference_diagnostics <- function(data, scale, requested) {
 #' @param by Optional canonical unit fields for stratified estimates.
 #'
 #' @return A `pair_differences` / `pair_result` object.
+#' @examples
+#' vignette("getting-started", package = "PAIR")
 #' @export
 score_differences <- function(
   design,

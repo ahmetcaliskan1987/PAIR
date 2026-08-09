@@ -17,3 +17,6 @@ The stored machine-readable issues table.
 \description{
 Extract issues from a PAIR result
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}

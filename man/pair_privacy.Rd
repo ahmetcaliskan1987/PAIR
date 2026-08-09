@@ -20,3 +20,6 @@ A \code{pair_privacy_spec} object.
 \description{
 Define disclosure-control policy
 }
+\examples{
+pair_privacy(min_cell = 10)
+}

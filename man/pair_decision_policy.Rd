@@ -58,3 +58,6 @@ A \code{pair_decision_policy_spec} object.
 \description{
 Define a decision rule
 }
+\examples{
+pair_decision_policy(3, "lower_inclusive", "response", c("not_pass", "pass"))
+}

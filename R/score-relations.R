@@ -95,6 +95,8 @@ pair_relations_value <- function(data, spec, role, method) {
 #' @param inference A [pair_inference()] specification.
 #'
 #' @return A `pair_relations` / `pair_result` object.
+#' @examples
+#' vignette("interpreting-an-audit", package = "PAIR")
 #' @export
 score_relations <- function(
   design,

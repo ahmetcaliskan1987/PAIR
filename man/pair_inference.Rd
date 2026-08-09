@@ -40,3 +40,6 @@ A \code{pair_inference} specification.
 \description{
 Define an uncertainty/inference plan
 }
+\examples{
+pair_inference(method = "none")
+}

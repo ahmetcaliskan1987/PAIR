@@ -38,3 +38,6 @@ A \code{pair_robustness} / \code{pair_result} object.
 \description{
 Evaluate expectation-stratified paired robustness evidence
 }
+\examples{
+vignette("interpreting-an-audit", package = "PAIR")
+}
